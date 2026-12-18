@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Payment terms playground</title>
+<title>Synq Jr FDE Role Assignment</title>
 <style>
   :root {
     --bg: #f3f4f7; --panel: #fff; --ink: #18202e; --muted: #667085; --line: #e2e5ea;
@@ -26,6 +26,10 @@
   header { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   header h1 { font-size: 18px; margin: 0; }
   header a { color: var(--muted); font-size: 13px; }
+  header .me { font-size: 13px; color: var(--muted); }
+  header .me b { color: var(--ink); font-weight: 600; }
+  header .me a { color: var(--accent); text-decoration: none; }
+  header .me a:hover { text-decoration: underline; }
   .spacer { flex: 1; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 6px; }
   .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
@@ -107,30 +111,30 @@
 
   /* behind the scenes */
   .trace { margin-top: 16px; }
-  .trace h2 { display: flex; align-items: center; gap: 10px; }
   .trace h2 .muted { font-weight: 500; font-size: 13px; }
-  .tgrid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  .verdict { font-size: 18px; font-weight: 800; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; }
+  .verdict.ok { background: var(--ok-bg); color: var(--ok); }
+  .verdict.warn { background: var(--warn-bg); color: var(--warn); }
+  .verdict.bad { background: var(--bad-bg); color: var(--bad); }
+  .tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .tgrid > * { min-width: 0; }
   @media (max-width: 1000px) { .tgrid { grid-template-columns: 1fr; } }
-  .req { font-family: var(--mono); font-size: 12.5px; background: var(--bg); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; overflow-x: auto; }
-  .pipe { position: relative; }
-  .ps { display: flex; gap: 10px; padding: 7px 0; }
-  .ps .m { flex: 0 0 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 12px; background: var(--ok-bg); color: var(--ok); }
-  .ps.stop .m { background: var(--bad-bg); color: var(--bad); }
-  .ps.halt .m { background: var(--accent-soft); color: var(--accent); }
-  .ps.skip { opacity: .5; }
-  .ps.skip .m { background: var(--bg); color: var(--muted); }
-  .ps .t { font-weight: 700; font-size: 14px; }
-  .ps .w { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
-  .ps .x { font-size: 13.5px; }
-  .ps details { margin-top: 4px; }
-  .ps summary { cursor: pointer; font-size: 12px; color: var(--accent); }
-  pre.sql { font-family: var(--mono); font-size: 11.5px; background: var(--bg); border-radius: 8px; padding: 8px 10px; margin: 4px 0 0; overflow-x: auto; white-space: pre; }
-  .ttable { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .ttable th, .ttable td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  .ttable th { color: var(--muted); font-weight: 500; font-size: 12px; }
-  .sub { font-weight: 700; font-size: 13.5px; margin: 14px 0 6px; }
-  .sub:first-child { margin-top: 0; }
+  .sub { font-weight: 700; font-size: 13.5px; margin: 0 0 8px; color: var(--muted); }
+  .qa { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .qa:last-child { border-bottom: none; }
+  .qa .m { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 12px; background: var(--ok-bg); color: var(--ok); margin-top: 1px; }
+  .qa.halt .m { background: var(--warn-bg); color: var(--warn); }
+  .qa.stop .m { background: var(--bad-bg); color: var(--bad); }
+  .qa.skip { opacity: .45; }
+  .qa.skip .m { background: var(--bg); color: var(--muted); }
+  .qa .qq { font-weight: 600; font-size: 14px; }
+  .qa .aa { font-size: 13.5px; color: var(--muted); }
+  .team { padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
+  .team:last-child { border-bottom: none; }
+  .team .r { font-weight: 700; }
+  .tech { margin-top: 14px; }
+  .tech > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+  .req { font-family: var(--mono); font-size: 12px; background: var(--bg); border-radius: 8px; padding: 8px 10px; margin: 6px 0 10px; overflow-x: auto; white-space: pre; }
 
   /* connect */
   .overlay { position: fixed; inset: 0; background: rgba(10, 14, 22, .55); display: grid; place-items: center; z-index: 5; padding: 20px; }
@@ -145,7 +149,8 @@
 </head>
 <body>
 <header>
-  <h1>Payment terms playground</h1>
+  <h1>Synq Jr FDE Role Assignment</h1>
+  <span class="me">by <b>Astitva Bhate</b> · <a href="mailto:bhateastitva@gmail.com">bhateastitva@gmail.com</a></span>
   <span class="spacer"></span>
   <span id="ready" class="small"><span class="dot"></span>checking…</span>
   <button id="keysBtn">🔑 Keys</button>
@@ -190,7 +195,7 @@
   </div>
 
   <section class="card trace">
-    <h2>⚙️ Behind the scenes <span class="muted" id="traceSub">what the backend did with your last message</span></h2>
+    <h2>⚙️ How the backend handled your last message</h2>
     <div id="trace"></div>
   </section>
 </div>
@@ -456,119 +461,95 @@ function drawAnswers() {
 function drawAll() { drawGuide(); drawForm(); drawBoard(); drawAnswers(); drawTrace(); }
 
 // ================= behind the scenes =================
-// Mirrors app/main.py -> app/auth.py -> app/validation.py -> app/ingest.py step by step,
-// using the real response to decide which branch the server took.
-const q = v => v === null || v === undefined ? "NULL" : typeof v === "number" || typeof v === "boolean" ? String(v) : `'${String(v).replace(/'/g, "''")}'`;
-function ps(state, title, where, text, sql) {
-  const mark = { ok: "✓", stop: "✗", halt: "↩", skip: "–" }[state];
-  return `<div class="ps ${state}"><div class="m">${mark}</div><div><div class="t">${esc(title)}</div><div class="w">${esc(where)}</div>
-    <div class="x">${text}</div>${sql ? `<details><summary>Show SQL</summary><pre class="sql">${esc(sql)}</pre></details>` : ""}</div></div>`;
-}
+// A plain-language view of what the server did, in the same order as
+// app/auth.py -> app/validation.py -> app/ingest.py. The branch shown is
+// decided by the server's real reply, not guessed.
+const sq = v => v === null || v === undefined ? "NULL" : typeof v === "number" || typeof v === "boolean" ? String(v) : `'${String(v).replace(/'/g, "''")}'`;
 function drawTrace() {
   const t = S.trace;
-  if (!t) { $("trace").innerHTML = `<div class="none">Send a message, then look here: every step the server takes is shown, with the real SQL.</div>`; return; }
-  const { co, ev, status, data, code, ms } = t;
-  const ident = `${co}_feed`, op = ev.operation, rev = ev.revision, doc = ev.document_id, eid = ev.event_id;
-  const b = s => `<b>${esc(s)}</b>`;
-  let html = "", stopped = false;
-  const step = (state, ...rest) => { html += ps(stopped && state !== "stop" ? "skip" : state, ...rest); };
+  if (!t) { $("trace").innerHTML = `<div class="none">Send something, and this explains, in plain words, what the server did with it.</div>`; return; }
+  const { co, ev, status, data, code } = t;
+  const rev = ev.revision, op = ev.operation, c = ev.document_id.split("-").pop();
+  const name = `contract ${c}`;
 
-  // 1. key
-  if (status === 401) { step("stop", "Check the key", "app/auth.py · lookup_credential", "The key's SHA-256 fingerprint isn't in api_credentials, so the server answers 401 before touching anything else."); stopped = true; }
-  else step("ok", "Check the key", "app/auth.py · lookup_credential",
-    `The key is hashed with SHA-256 and looked up. It belongs to ${b(ident)}: company ${b(co)}, role ${b("feed")}. Feeds are allowed on /events. The company always comes from the key, never from the message.`,
-    `SELECT identity, company_id, role\nFROM api_credentials\nWHERE token_sha256 = '<sha256 of the key>' AND disabled_at IS NULL;`);
+  // The headline: one sentence.
+  const V = {
+    applied: op === "withdraw" ? ["ok", `✅ Done: ${name} is now withdrawn.`] : ["ok", `✅ Saved: version ${rev} is now the current ${name}.`],
+    stale: ["warn", `⏭️ Ignored: version ${rev} is older than the one already saved.`],
+    retry: ["ok", "🔁 Recognised as a repeat, so nothing changed."],
+    duplicate_revision: ["ok", "📎 Already had this exact version, so nothing changed."],
+    revision_conflict: ["bad", `⛔ Refused: version ${rev} already exists with different content.`],
+    event_id_reused: ["bad", "⛔ Refused: that message id was already used for something else."],
+  }[code] || ["bad", status === 401 ? "🔑 Refused: the key wasn't recognised." : `⚠️ Error ${status}: ${data?.error?.message || ""}`];
 
-  // 2. validation
-  if (status === 400 || status === 422) { step("stop", "Validate the message", "app/validation.py · validate_event", `Rejected with ${status}: ${esc(data?.error?.message || "")}. The database is never touched.`); stopped = true; }
-  else step("ok", "Validate the message", "app/validation.py · validate_event",
-    `Well-formed JSON, no unknown fields, revision ${b(rev)} is a positive whole number, operation ${b(op)}${op === "upsert" ? ` with visibility ${b(ev.visibility)}` : " with no content fields"}. Two fingerprints are computed: one of the whole message, one of just the business fields.`);
+  // The questions the server asks itself, in order.
+  const rows = []; let stopped = false;
+  const add = (state, q, a) => rows.push(stopped ? ["skip", q, "Not needed."] : [state, q, a]);
+  if (status === 401) { add("stop", "🔑 Who sent this?", "Unknown key, so it's refused straight away."); stopped = true; }
+  else add("ok", "🔑 Who sent this?", `${CO[co]}'s document feed. The company always comes from the key, never from the message.`);
 
-  // 3. transaction
-  step("ok", "Start one transaction", "app/ingest.py · record_event", "Everything below happens all together or not at all.", "BEGIN;");
+  if (status === 400 || status === 422) { add("stop", "📋 Is the message complete?", `No: ${data?.error?.message || "invalid"}. Nothing is saved.`); stopped = true; }
+  else add("ok", "📋 Is the message complete?", "Yes, every required field is there.");
 
-  // step 1: event id
-  const sql1 = `INSERT INTO feed_events\n  (company_id, event_id, document_id, revision, operation,\n   payload, payload_sha256, outcome, received_by)\nVALUES (${q(co)}, ${q(eid)}, ${q(doc)}, ${rev}, ${q(op)},\n   '{…message…}', '<sha256 of message>', 'pending', ${q(ident)})\nON CONFLICT (company_id, event_id) DO NOTHING;`;
-  if (code === "retry") {
-    step("halt", "1 · Claim the event id", "feed_events", `A row for event ${b(eid)} already exists, and the stored fingerprint of the whole message matches. It's a network retry: the original outcome (${b(data?.original_status)}) is returned and nothing changes.`, sql1);
-    stopped = true;
-  } else if (code === "event_id_reused") {
-    step("stop", "1 · Claim the event id", "feed_events", `Event ${b(eid)} exists with a different fingerprint, so the server raises a conflict (409 event_id_reused).`, sql1);
-    stopped = true;
-  } else step("ok", "1 · Claim the event id", "feed_events", `New event id ${b(eid)}, so a row is inserted with outcome “pending”.`, sql1);
+  if (code === "retry") { add("halt", "🆔 Have I seen this exact message before?", "Yes. The network sent it twice, so I stop here."); stopped = true; }
+  else if (code === "event_id_reused") { add("stop", "🆔 Have I seen this exact message before?", "Same id, but the content changed. Refused."); stopped = true; }
+  else add("ok", "🆔 Have I seen this exact message before?", "No, it's new.");
 
-  // step 2: revision
-  const sql2 = `INSERT INTO document_revisions\n  (company_id, document_id, revision, operation, supplier,\n   visibility, excerpt, business_sha256, first_event_id)\nVALUES (${q(co)}, ${q(doc)}, ${rev}, ${q(op)}, ${q(ev.supplier ?? null)},\n   ${q(ev.visibility ?? null)}, '…', '<sha256 of business fields>', ${q(eid)})\nON CONFLICT (company_id, document_id, revision) DO NOTHING;`;
-  let dup = false;
-  if (!stopped && code === "revision_conflict") {
-    step("stop", "2 · Claim the document version", "document_revisions", `Version ${b(rev)} of this contract was already recorded with a <b>different</b> content fingerprint. Two different “version ${rev}”s can't both be true, so the server raises a conflict.`, sql2);
-    stopped = true;
-  } else if (!stopped && code === "duplicate_revision") {
-    step("halt", "2 · Claim the document version", "document_revisions", `Version ${b(rev)} was already recorded with the <b>same</b> content fingerprint (under another event id). It's a duplicate, so the stored document isn't touched.`, sql2);
-    dup = true;
-  } else step("ok", "2 · Claim the document version", "document_revisions", `First time this server sees version ${b(rev)} of this contract, so it's recorded with its content fingerprint. (This check runs <i>before</i> the “is it older?” check, so even an old version with clashing content is rejected.)`, sql2);
+  let same = false;
+  if (!stopped && code === "revision_conflict") { add("stop", `📄 Have I seen version ${rev} of ${name}?`, "Yes, but it said something different. Saved versions can't be changed."); stopped = true; }
+  else if (!stopped && code === "duplicate_revision") { add("halt", `📄 Have I seen version ${rev} of ${name}?`, "Yes, with exactly the same content."); same = true; }
+  else add("ok", `📄 Have I seen version ${rev} of ${name}?`, "No, this is the first time.");
 
-  // step 3: current state
-  const withdrawn = op === "withdraw";
-  const sql3 = `INSERT INTO documents\n  (company_id, document_id, revision, withdrawn, supplier, supplier_key,\n   visibility, excerpt, source_event_id)\nVALUES (${q(co)}, ${q(doc)}, ${rev}, ${withdrawn}, …)\nON CONFLICT (company_id, document_id) DO UPDATE SET\n   revision = EXCLUDED.revision, withdrawn = EXCLUDED.withdrawn, …\nWHERE documents.revision < EXCLUDED.revision\nRETURNING revision;`;
-  if (dup) html += ps("skip", "3 · Move the current version forward", "documents", "Skipped: duplicates don't change the document.", sql3);
-  else if (!stopped && code === "applied") step("ok", "3 · Move the current version forward", "documents",
-    `The stored version was lower (or there was none), so the row now holds version ${b(rev)}${withdrawn ? ", marked <b>withdrawn</b>" : ""}. Postgres checks the WHERE while holding the row lock, so even simultaneous messages can't overwrite a newer version.`, sql3);
-  else if (!stopped && code === "stale") step("halt", "3 · Move the current version forward", "documents",
-    `The stored version is ${b(data?.current_revision)}, which is higher, so the WHERE is false: nothing is updated and no row comes back. Outcome: <b>stale</b>.`, sql3);
-  else step("ok", "3 · Move the current version forward", "documents", "", sql3);
+  if (same) rows.push(["skip", "⬆️ Is it newer than what I have?", "Not needed."]);
+  else if (!stopped && code === "stale") add("halt", "⬆️ Is it newer than what I have?", `No, I already have version ${data?.current_revision}. The old one is ignored.`);
+  else add("ok", "⬆️ Is it newer than what I have?", op === "withdraw" ? `Yes, so ${name} is marked as withdrawn.` : `Yes, so version ${rev} replaces it.`);
 
-  // step 4: outcome
-  step("ok", "4 · Remember the outcome", "feed_events",
-    `The outcome ${b(code)} is saved on the event row, so if this message is ever retried the same answer comes back. Current version of the contract: ${b(data?.current_revision)}.`,
-    `UPDATE feed_events SET outcome = ${q(code)}\nWHERE company_id = ${q(co)} AND event_id = ${q(eid)};\n\nSELECT revision FROM documents\nWHERE company_id = ${q(co)} AND document_id = ${q(doc)};`);
+  if (code === "retry") rows.push(["halt", "💾 Save", "Nothing new to save."]);
+  else if (code === "stale" || code === "duplicate_revision") rows.push(["ok", "💾 Save", "Only a note that this message arrived. The current contract stays the same."]);
+  else if (status === 200) rows.push(["ok", "💾 Save", "Everything above is saved together, in one step."]);
+  else if (status === 409) rows.push(["stop", "💾 Save", "Nothing is saved. It's as if the message never arrived."]);
 
-  // end
-  const conflict = status === 409;
-  if (status === 200) html += ps("ok", "Commit and reply", "app/main.py", `COMMIT. Reply: <b>200</b> with status <b>${esc(code)}</b>, in ${ms} ms.`, "COMMIT;");
-  else if (conflict) html += ps("stop", "Roll back and reply", "app/main.py", `ROLLBACK: everything above is undone, including step 1, so the rejected message isn't stored at all. Reply: <b>409</b> ${esc(code)}, in ${ms} ms.`, "ROLLBACK;");
-  else if (status !== 401 && status !== 400 && status !== 422) html += ps("stop", "Reply", "app/main.py", `Reply: <b>${status}</b>. ${esc(data?.error?.message || "")}`);
-
-  const log = status === 200
-    ? { msg: "event recorded", request_id: t.reqId, company: co, event_id: eid, document_id: doc, revision: rev, status: code }
-    : conflict ? { msg: "event rejected", request_id: t.reqId, company: co, event_id: eid, document_id: doc, revision: rev, code } : null;
-  const shown = { ...ev, excerpt: ev.excerpt };
-
-  // answers
+  // How each team's answer was worked out.
   const a = S.answers || {};
-  const key = t.supplier.trim().toLowerCase();
-  const rows = READERS.map(k => {
+  const teams = READERS.map(k => {
     const x = a[k]; if (!x) return "";
-    const [c, role] = k.split("_");
-    const found = x.cites.length ? x.cites.map(ci => `${esc(ci.doc)} v${ci.rev}: ${esc(ci.line.replace("Payment terms: ", ""))}`).join("<br>") : `<span class="muted">none</span>`;
-    const values = [...new Set(x.cites.map(ci => /net (\d+)/.exec(ci.line)?.[1]))];
-    const decision = x.s === "answered" ? `one value (${values[0]}) → <b>answered</b>` : x.s === "conflicting_evidence" ? `values ${values.join(" ≠ ")} → <b>disagree</b>` : `no lines → <b>no answer</b>`;
-    return `<tr><td><b>${esc(TEAM[k])}</b></td><td>${role === "finance" ? "operations + finance" : "operations only"}</td><td>${found}</td><td>${decision}</td></tr>`;
+    const fin = k.endsWith("finance");
+    const found = x.cites.length ? x.cites.map(ci => `${ci.doc} v${ci.rev} says ${/net (\d+)/.exec(ci.line)?.[1]} days`).join(", ") : "nothing";
+    const result = x.s === "answered" ? `Net ${x.days} days` : x.s === "conflicting_evidence" ? "Documents disagree, so no answer" : "No answer";
+    return `<div class="team"><b>${esc(TEAM[k])}</b> <span class="muted">(${fin ? "can read every contract" : "can't read finance-only contracts"})</span><br>
+      Found: ${esc(found)} → <span class="r">${esc(result)}</span></div>`;
   }).join("");
 
-  $("trace").innerHTML = `<div class="tgrid">
-    <div>
-      <div class="sub">📨 The request</div>
-      <div class="req">POST /events<br>Authorization: Bearer pt_•••••• <span class="muted">(${esc(ident)}'s key)</span><br><br>${esc(JSON.stringify(shown, null, 2)).replace(/\n/g, "<br>").replace(/  /g, "&nbsp;&nbsp;")}</div>
-      <div class="sub">🛠️ What the server did</div>
-      <div class="pipe">${html}</div>
+  // The technical version, for anyone who wants it.
+  const eid = ev.event_id, doc = ev.document_id;
+  const sql = [
+    `-- 1. Have I seen this message? (feed_events)\nINSERT INTO feed_events (company_id, event_id, ...) VALUES (${sq(co)}, ${sq(eid)}, ...)\nON CONFLICT (company_id, event_id) DO NOTHING;`,
+    `-- 2. Have I seen this version? (document_revisions)\nINSERT INTO document_revisions (company_id, document_id, revision, ...) VALUES (${sq(co)}, ${sq(doc)}, ${rev}, ...)\nON CONFLICT (company_id, document_id, revision) DO NOTHING;`,
+    `-- 3. Is it newer? (documents) - only updates when the saved revision is lower\nINSERT INTO documents (...) VALUES (${sq(co)}, ${sq(doc)}, ${rev}, ...)\nON CONFLICT (company_id, document_id) DO UPDATE SET ...\nWHERE documents.revision < EXCLUDED.revision RETURNING revision;`,
+    `-- 4. Remember the outcome\nUPDATE feed_events SET outcome = ${sq(code)} WHERE company_id = ${sq(co)} AND event_id = ${sq(eid)};`,
+    status === 409 ? "ROLLBACK;  -- undo everything" : "COMMIT;",
+  ].join("\n\n");
+  const log = status === 200 || status === 409
+    ? { msg: status === 200 ? "event recorded" : "event rejected", request_id: t.reqId, company: co, event_id: eid, document_id: doc, revision: rev, [status === 200 ? "status" : "code"]: code } : null;
+
+  $("trace").innerHTML = `
+    <div class="verdict ${V[0]}">${esc(V[1])}</div>
+    <div class="tgrid">
+      <div><div class="sub">What the server checked, in order</div>
+        ${rows.map(([st, q, ans]) => `<div class="qa ${st}"><div class="m">${{ ok: "✓", halt: "↩", stop: "✗", skip: "–" }[st]}</div>
+          <div><div class="qq">${esc(q)}</div><div class="aa">${esc(ans)}</div></div></div>`).join("")}
+      </div>
+      <div><div class="sub">Then every team asked again</div>
+        ${teams}
+        <p class="small muted" style="margin:8px 0 0">Each team only looks at the <b>newest</b> version of each contract from its <b>own</b> company. Withdrawn contracts never count.</p>
+      </div>
     </div>
-    <div>
-      <div class="sub">📬 The reply</div>
-      <div class="req">HTTP ${status}<br>${esc(JSON.stringify(data, null, 2) || "").replace(/\n/g, "<br>").replace(/  /g, "&nbsp;&nbsp;")}</div>
-      ${log ? `<div class="sub">📝 Server log line <span class="muted small">(no keys or contract text are ever logged)</span></div><div class="req">${esc(JSON.stringify(log))}</div>` : ""}
-      <div class="sub">❓ Then each team asked (app/answers.py)</div>
-      <p class="small muted" style="margin:0 0 6px">One query per team reads only the <b>current</b> version of each contract, for the team's own company, not withdrawn, and only visibilities the team may read. Then it keeps lines that look exactly like <code>Payment terms: net N days.</code></p>
-      <details style="margin-bottom:6px"><summary class="small" style="cursor:pointer;color:var(--accent)">Show SQL</summary><pre class="sql">${esc(`SELECT document_id, revision, excerpt
-FROM documents
-WHERE company_id   = '<the team's company>'
-  AND supplier_key = ${q(key)}
-  AND NOT withdrawn
-  AND visibility = ANY('<what the team may read>')
-ORDER BY document_id;`)}</pre></details>
-      <table class="ttable"><thead><tr><th>Team</th><th>May read</th><th>Lines found</th><th>Decision</th></tr></thead><tbody>${rows}</tbody></table>
-    </div>
-  </div>`;
+    <details class="tech"><summary>Show technical details (request, SQL, reply, log)</summary>
+      <div class="sub" style="margin-top:10px">Request: POST /events (key hidden)</div><div class="req">${esc(JSON.stringify(ev, null, 2))}</div>
+      <div class="sub">SQL, all in one transaction (app/ingest.py)</div><div class="req">${esc(sql)}</div>
+      <div class="sub">Reply: HTTP ${status}</div><div class="req">${esc(JSON.stringify(data, null, 2) || "")}</div>
+      ${log ? `<div class="sub">Server log line (never contains keys or contract text)</div><div class="req">${esc(JSON.stringify(log))}</div>` : ""}
+    </details>`;
 }
 
 // ================= keys =================
