@@ -1,0 +1,31 @@
+# Concurrency tests against real Postgres 16 (2026-12-18T23:30:22)
+# pytest -s -v tests/test_concurrency.py
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.3, pytest-8.4.2, pluggy-1.7.0 -- D:\synqai assignment\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\synqai assignment
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/test_concurrency.py::test_http_race 
+status counts: {'applied': 9, 'retry': 33, 'stale': 22, '409': 2, 'duplicate_revision': 2}
+
+final state:
+   ('RACE-1', 20, False, 'Supplier agreement revision 20\nPayment terms: net 20 days.')
+   ('RACE-2', 11, True, None)
+answer: {'status': 'answered', 'supplier': 'Race Supplier', 'question': 'What are the payment terms?', 'net_days': 20, 'citations': [{'document_id': 'RACE-1', 'revision': 20, 'line': 'Payment terms: net 20 days.', 'net_days': 20}]}
+PASSED
+tests/test_concurrency.py::test_connection_race 
+status counts: {'applied': 5, 'stale': 26, 'duplicate_revision': 2, '409': 2, 'retry': 33}
+
+final state:
+   ('RACE-1', 20, False, 'Supplier agreement revision 20\nPayment terms: net 20 days.')
+   ('RACE-2', 11, True, None)
+PASSED
+tests/test_concurrency.py::test_same_event_id_hammered_concurrently 
+statuses: {'retry': 31, 'applied': 1}
+PASSED
+
+============================= 3 passed in 12.37s ==============================

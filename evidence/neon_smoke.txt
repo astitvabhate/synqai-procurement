@@ -1,0 +1,7 @@
+readyz            -> 200 {"status":"ready","database":"ok","schema_version":2}
+answers alder_operations  -> 200 status=answered net_days=30 citations=1
+answers alder_finance     -> 200 status=conflicting_evidence net_days=None citations=2
+answers birch_operations  -> 200 status=answered net_days=90 citations=1
+answers birch_finance     -> 200 status=answered net_days=90 citations=1
+reader on /events -> 403 (expect 403)
+SMOKE OK

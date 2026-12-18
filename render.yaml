@@ -1,0 +1,15 @@
+# Render blueprint for the sandbox deployment (Docker web service).
+# Secrets are set in the Render dashboard, never in this file.
+services:
+  - type: web
+    name: procurement-evidence
+    runtime: docker
+    plan: free
+    healthCheckPath: /readyz
+    envVars:
+      - key: DATABASE_URL        # Neon pooled connection string
+        sync: false
+      - key: DB_POOL_MAX
+        value: "10"
+      - key: LOG_LEVEL
+        value: INFO

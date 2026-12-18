@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.secrets/
+replay_results*.jsonl
+evidence/*.local.*
+
+# Personal notes and interview prep: not part of the submission.
+listenthis.txt
+plan.md
+docs/DEMO.md
+docs/VIDEO_SCRIPT.md
+
+# Editor and assistant settings
+.vscode/
+.claude/

@@ -1,0 +1,12 @@
+{"line": 1, "feed": "alder_feed", "event_id": "evt-001", "http": 200, "result": {"status": "applied", "event_id": "evt-001", "document_id": "terms-01", "revision": 1, "current_revision": 1}}
+{"line": 2, "feed": "birch_feed", "event_id": "evt-001", "http": 200, "result": {"status": "applied", "event_id": "evt-001", "document_id": "terms-01", "revision": 1, "current_revision": 1}}
+{"line": 3, "feed": "alder_feed", "event_id": "evt-002", "http": 200, "result": {"status": "applied", "event_id": "evt-002", "document_id": "terms-01", "revision": 3, "current_revision": 3}}
+{"line": 4, "feed": "alder_feed", "event_id": "evt-003", "http": 200, "result": {"status": "stale", "event_id": "evt-003", "document_id": "terms-01", "revision": 2, "current_revision": 3}}
+{"line": 5, "feed": "alder_feed", "event_id": "evt-002", "http": 200, "result": {"status": "retry", "event_id": "evt-002", "document_id": "terms-01", "revision": 3, "original_status": "applied"}}
+{"line": 6, "feed": "alder_feed", "event_id": "evt-004", "http": 200, "result": {"status": "duplicate_revision", "event_id": "evt-004", "document_id": "terms-01", "revision": 2, "current_revision": 3}}
+{"line": 7, "feed": "alder_feed", "event_id": "evt-005", "http": 200, "result": {"status": "applied", "event_id": "evt-005", "document_id": "terms-02", "revision": 1, "current_revision": 1}}
+{"line": 8, "feed": "alder_feed", "event_id": "evt-006", "http": 200, "result": {"status": "applied", "event_id": "evt-006", "document_id": "terms-03", "revision": 4, "current_revision": 4}}
+{"line": 9, "feed": "alder_feed", "event_id": "evt-007", "http": 200, "result": {"status": "stale", "event_id": "evt-007", "document_id": "terms-03", "revision": 3, "current_revision": 4}}
+{"line": 10, "feed": "alder_feed", "event_id": "evt-008", "http": 200, "result": {"status": "applied", "event_id": "evt-008", "document_id": "terms-04", "revision": 1, "current_revision": 1}}
+{"line": 11, "feed": "alder_feed", "event_id": "evt-009", "http": 200, "result": {"status": "applied", "event_id": "evt-009", "document_id": "terms-05", "revision": 2, "current_revision": 2}}
+{"line": 12, "feed": "alder_feed", "event_id": "evt-010", "http": 409, "result": {"error": {"code": "revision_conflict", "message": "this document revision was already recorded with different contents"}}}

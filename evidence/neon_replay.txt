@@ -1,0 +1,19 @@
+   1  alder_feed   evt-001                   doc=terms-01     rev=1     -> 200 applied
+   2  birch_feed   evt-001                   doc=terms-01     rev=1     -> 200 applied
+   3  alder_feed   evt-002                   doc=terms-01     rev=3     -> 200 applied
+   4  alder_feed   evt-003                   doc=terms-01     rev=2     -> 200 stale
+   5  alder_feed   evt-002                   doc=terms-01     rev=3     -> 200 retry
+   6  alder_feed   evt-004                   doc=terms-01     rev=2     -> 200 duplicate_revision
+   7  alder_feed   evt-005                   doc=terms-02     rev=1     -> 200 applied
+   8  alder_feed   evt-006                   doc=terms-03     rev=4     -> 200 applied
+   9  alder_feed   evt-007                   doc=terms-03     rev=3     -> 200 stale
+  10  alder_feed   evt-008                   doc=terms-04     rev=1     -> 200 applied
+  11  alder_feed   evt-009                   doc=terms-05     rev=2     -> 200 applied
+  12  alder_feed   evt-010                   doc=terms-01     rev=2     -> 409 revision_conflict
+
+summary:
+  200 applied                      7
+  200 duplicate_revision           1
+  200 retry                        1
+  200 stale                        2
+  409 revision_conflict            1

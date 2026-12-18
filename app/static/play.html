@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payment terms playground</title>
+<style>
+  :root {
+    --bg: #f3f4f7; --panel: #fff; --ink: #18202e; --muted: #667085; --line: #e2e5ea;
+    --accent: #2f5bea; --accent-soft: #eaf0ff; --accent-ink: #fff;
+    --ok: #127a57; --ok-bg: #e4f5ec; --warn: #8a5d00; --warn-bg: #fff3d1; --bad: #bf3219; --bad-bg: #fdeaea;
+    --alder: #2f7d6b; --birch: #8a4fbf;
+    --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #11141a; --panel: #1a1f28; --ink: #e8ebf1; --muted: #98a2b3; --line: #2b3240;
+      --accent: #7a96ff; --accent-soft: #1e2643; --accent-ink: #0d1020;
+      --ok: #4fd1a1; --ok-bg: #12302a; --warn: #f2c14e; --warn-bg: #352b10; --bad: #ff7a66; --bad-bg: #3a1c18;
+      --alder: #5cc7ad; --birch: #c49af0;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header a { color: var(--muted); font-size: 13px; }
+  .spacer { flex: 1; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 6px; }
+  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 16px 24px 40px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  button { font: inherit; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 7px 13px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  button:disabled { opacity: .45; cursor: default; }
+  .muted { color: var(--muted); } .small { font-size: 13px; }
+
+  /* guide */
+  .guide { display: flex; gap: 18px; align-items: center; margin-bottom: 16px; border-color: var(--accent); background: var(--accent-soft); flex-wrap: wrap; }
+  .guide .text { flex: 1; min-width: 260px; }
+  .guide .step { font-size: 12.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+  .guide .title { font-size: 20px; font-weight: 800; margin: 2px 0; }
+  .guide .done { color: var(--ok); font-weight: 600; margin-bottom: 4px; }
+  .guide button.primary { font-size: 16px; padding: 10px 20px; }
+  .dots { display: flex; gap: 5px; margin-top: 8px; }
+  .dots span { width: 26px; height: 5px; border-radius: 3px; background: var(--line); }
+  .dots span.on { background: var(--ok); }
+
+  .grid { display: grid; grid-template-columns: 300px 1fr 1.2fr; gap: 16px; align-items: start; }
+  .grid > * { min-width: 0; }
+  @media (max-width: 1100px) { .grid { grid-template-columns: 300px 1fr; } .answers { grid-column: 1 / -1; } }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+  /* form */
+  .field { margin-top: 12px; }
+  .lbl { font-weight: 600; font-size: 13px; margin-bottom: 5px; display: block; }
+  .seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  .stepper { display: inline-flex; align-items: center; gap: 6px; }
+  .stepper input { width: 60px; text-align: center; font: inherit; font-weight: 700; padding: 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); }
+  .vhint { font-size: 12.5px; margin-top: 5px; }
+  .vhint.warn { color: var(--warn); } .vhint.bad { color: var(--bad); } .vhint.ok { color: var(--ok); }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
+  .check input { width: 17px; height: 17px; }
+  .send { width: 100%; margin-top: 16px; font-size: 16px; padding: 10px; }
+  .more { display: flex; gap: 8px; margin-top: 8px; }
+  .more button { flex: 1; font-size: 13px; padding: 6px; }
+
+  /* stored */
+  .shelves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .shelf h3 { margin: 0 0 8px; font-size: 14px; }
+  .shelf.alder h3 { color: var(--alder); } .shelf.birch h3 { color: var(--birch); }
+  .doc { border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; background: var(--bg); }
+  .doc .name { font-weight: 700; font-size: 13.5px; }
+  .doc .terms { font-size: 18px; font-weight: 800; }
+  .doc.removed .terms { text-decoration: line-through; color: var(--muted); }
+  .doc.flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .none { color: var(--muted); font-size: 13px; padding: 6px 0; }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
+  .tag.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
+  .tag.lock { background: var(--accent-soft); color: var(--accent); border-color: transparent; margin-top: 4px; }
+  .feed { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+  .item { padding: 6px 0; font-size: 13.5px; border-bottom: 1px dashed var(--line); animation: pop .3s ease-out; }
+  .item:last-child { border-bottom: none; }
+  .item .why { color: var(--muted); font-size: 12.5px; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+
+  /* answers */
+  .agrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .agrid > * { min-width: 0; }
+  .ans { border-radius: 12px; padding: 11px 13px; border: 1px solid var(--line); transition: box-shadow .4s; }
+  .ans.ok { background: var(--ok-bg); border-color: transparent; }
+  .ans.warn { background: var(--warn-bg); border-color: transparent; }
+  .ans.bad { background: var(--bad-bg); border-color: transparent; }
+  .ans.changed { box-shadow: 0 0 0 3px var(--accent); }
+  .ans .who { font-size: 12.5px; font-weight: 700; }
+  .ans .who.alder { color: var(--alder); } .ans .who.birch { color: var(--birch); }
+  .ans .big { font-size: 21px; font-weight: 800; line-height: 1.2; margin: 3px 0; }
+  .ans.ok .big { color: var(--ok); } .ans.warn .big { color: var(--warn); } .ans.bad .big { color: var(--bad); }
+  .ans .src { font-size: 12px; color: var(--muted); }
+  .ans .src code { font-family: var(--mono); color: var(--ink); }
+
+  /* behind the scenes */
+  .trace { margin-top: 16px; }
+  .trace h2 { display: flex; align-items: center; gap: 10px; }
+  .trace h2 .muted { font-weight: 500; font-size: 13px; }
+  .tgrid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; }
+  .tgrid > * { min-width: 0; }
+  @media (max-width: 1000px) { .tgrid { grid-template-columns: 1fr; } }
+  .req { font-family: var(--mono); font-size: 12.5px; background: var(--bg); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; overflow-x: auto; }
+  .pipe { position: relative; }
+  .ps { display: flex; gap: 10px; padding: 7px 0; }
+  .ps .m { flex: 0 0 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 12px; background: var(--ok-bg); color: var(--ok); }
+  .ps.stop .m { background: var(--bad-bg); color: var(--bad); }
+  .ps.halt .m { background: var(--accent-soft); color: var(--accent); }
+  .ps.skip { opacity: .5; }
+  .ps.skip .m { background: var(--bg); color: var(--muted); }
+  .ps .t { font-weight: 700; font-size: 14px; }
+  .ps .w { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .ps .x { font-size: 13.5px; }
+  .ps details { margin-top: 4px; }
+  .ps summary { cursor: pointer; font-size: 12px; color: var(--accent); }
+  pre.sql { font-family: var(--mono); font-size: 11.5px; background: var(--bg); border-radius: 8px; padding: 8px 10px; margin: 4px 0 0; overflow-x: auto; white-space: pre; }
+  .ttable { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ttable th, .ttable td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ttable th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .sub { font-weight: 700; font-size: 13.5px; margin: 14px 0 6px; }
+  .sub:first-child { margin-top: 0; }
+
+  /* connect */
+  .overlay { position: fixed; inset: 0; background: rgba(10, 14, 22, .55); display: grid; place-items: center; z-index: 5; padding: 20px; }
+  .overlay .card { max-width: 500px; text-align: center; padding: 26px; }
+  .overlay h1 { margin: 0 0 8px; font-size: 22px; }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; margin-top: 16px; cursor: pointer; color: var(--muted); }
+  .drop:hover, .drop.over { border-color: var(--accent); color: var(--accent); }
+  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 10px; background: var(--ink); color: var(--panel); font-size: 14px; z-index: 9; animation: pop .3s; }
+  .toast.win { background: var(--ok); color: #fff; font-weight: 700; }
+  .toast.bad { background: var(--bad); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Payment terms playground</h1>
+  <span class="spacer"></span>
+  <span id="ready" class="small"><span class="dot"></span>checking…</span>
+  <button id="keysBtn">🔑 Keys</button>
+  <button id="resetBtn">↺ Start over</button>
+</header>
+
+<div class="wrap">
+  <section class="card guide" id="guide"></section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>📤 Send a contract</h2>
+      <div><span class="lbl">From</span><div class="seg" id="fCompany"></div></div>
+      <div class="field"><span class="lbl">Contract</span><div class="seg" id="fContract"></div></div>
+      <div class="field"><span class="lbl">Version</span>
+        <div class="stepper"><button id="vDown">−</button><input id="fVersion" type="number" min="1" value="1"><button id="vUp">+</button></div>
+        <div class="vhint" id="vHint"></div>
+      </div>
+      <div class="field"><span class="lbl">Payment terms</span><div class="seg" id="fDays"></div></div>
+      <div class="field"><label class="check"><input type="checkbox" id="fFin"> 🔒 Finance team only</label></div>
+      <button class="primary send" id="sendBtn">📤 Send</button>
+      <div class="more">
+        <button id="againBtn" title="Send the previous message again, exactly as it was">🔁 Send again</button>
+        <button id="withdrawBtn" title="Remove this contract">🗑️ Withdraw</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🗂️ Stored contracts</h2>
+      <div class="shelves">
+        <div class="shelf alder"><h3>🏢 Alder</h3><div id="shelf-alder"></div></div>
+        <div class="shelf birch"><h3>🏢 Birch</h3><div id="shelf-birch"></div></div>
+      </div>
+      <div class="feed" id="feed"></div>
+    </section>
+
+    <section class="card answers">
+      <h2>❓ “What are the payment terms?”</h2>
+      <div class="agrid" id="answers"></div>
+      <p class="small muted" style="margin:10px 0 0">Every team asks again after each message. A blue outline means the answer just changed.</p>
+    </section>
+  </div>
+
+  <section class="card trace">
+    <h2>⚙️ Behind the scenes <span class="muted" id="traceSub">what the backend did with your last message</span></h2>
+    <div id="trace"></div>
+  </section>
+</div>
+
+<div class="overlay" id="connect" hidden>
+  <div class="card">
+    <h1 id="cTitle">👋 Connect first</h1>
+    <p class="muted" id="cText"></p>
+    <div class="drop" id="drop">Click to choose <b>demo_tokens.json</b><br><span class="small">(in <code>d:\synqai assignment\.secrets</code>). If you were sent a demo link, open that link instead.</span></div>
+    <details style="margin-top:14px;text-align:left"><summary class="small muted" style="cursor:pointer">File picker not working? Paste the file's contents instead</summary>
+      <textarea id="keyPaste" rows="4" style="width:100%;margin-top:8px;font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px" placeholder='{"alder_feed": "pt_…", …}'></textarea>
+      <button id="keyPasteBtn" style="margin-top:6px">Use pasted keys</button></details>
+    <div style="margin-top:14px"><button id="cClose" hidden>Close</button></div>
+  </div>
+</div>
+<input type="file" id="keyFile" accept=".json" hidden>
+
+<script>
+// One-click demo links: /#k=<base64url JSON of keys>. The part after "#" is never
+// sent to the server, so keys don't reach logs. Save them, then strip them from the URL.
+(function importKeysFromLink() {
+  const m = location.hash.match(/[#&]k=([A-Za-z0-9_-]+)/);
+  if (!m) return;
+  try {
+    const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+    const obj = JSON.parse(atob(b64 + "===".slice((b64.length + 3) % 4)));
+    const saved = JSON.parse(localStorage.getItem("pt.keys") || "{}");
+    for (const [k, v] of Object.entries(obj)) if (typeof v === "string") saved[k] = v;
+    localStorage.setItem("pt.keys", JSON.stringify(saved));
+  } catch (e) { console.warn("demo link could not be read", e); }
+  history.replaceState(null, "", location.pathname + location.search);
+})();
+
+// ================= basics =================
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const KEYS = ["alder_feed", "alder_operations", "alder_finance", "birch_feed", "birch_operations", "birch_finance"];
+const READERS = ["alder_operations", "alder_finance", "birch_operations", "birch_finance"];
+const TEAM = { alder_operations: "Alder · Operations", alder_finance: "Alder · Finance", birch_operations: "Birch · Operations", birch_finance: "Birch · Finance" };
+const CO = { alder: "Alder", birch: "Birch" };
+
+let keys = JSON.parse(localStorage.getItem("pt.keys") || "{}");
+const connected = () => KEYS.every(k => keys[k]);
+
+function toast(msg, kind) {
+  const t = document.createElement("div"); t.className = "toast " + (kind || ""); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2800);
+}
+async function call(path, key, body) {
+  const headers = { "Content-Type": "application/json" };
+  if (key) headers.Authorization = "Bearer " + keys[key];
+  const t0 = performance.now();
+  try {
+    const r = await fetch(path, { method: body ? "POST" : "GET", headers, body });
+    const data = await r.json().catch(() => null);
+    return { status: r.status, data, ms: Math.round(performance.now() - t0), reqId: r.headers.get("x-request-id") };
+  } catch { return { status: 0, data: { error: { message: "Can't reach the service" } } }; }
+}
+async function checkReady() {
+  const { status } = await call("/readyz");
+  $("ready").innerHTML = `<span class="dot ${status === 200 ? "ok" : "bad"}"></span>${status === 200 ? "service running" : "service not reachable"}`;
+}
+
+// ================= state =================
+// Each sandbox uses a brand-new supplier name, so real data is never touched.
+function fresh() {
+  return { tag: Math.random().toString(36).slice(2, 6).toUpperCase(), seq: 0, docs: { alder: {}, birch: {} },
+           seen: {}, feed: [], answers: null, last: null, step: 0, lastDone: null };
+}
+let S = JSON.parse(localStorage.getItem("pt.play2") || "null") || fresh();
+const save = () => localStorage.setItem("pt.play2", JSON.stringify(S));
+const supplier = () => `Orion Steel (sandbox ${S.tag})`;
+const docId = c => `PLAY-${S.tag}-${c}`;
+const seenOf = (co, c) => (S.seen[`${co}-${c}`] ||= {});
+
+// ================= guided steps =================
+// Done in order on a fresh sandbox, these show every rule the service guarantees.
+const STEPS = [
+  { title: "Send a contract", text: "Alder's feed sends Contract A, version 1: net 30 days.",
+    form: { company: "alder", contract: "A", version: 1, days: 30, fin: false }, act: "send",
+    ok: (c, a) => c === "applied" && a.alder_operations.days === 30,
+    done: "Alder's teams get 30 days, with the exact line it came from. Birch can't see Alder's contract." },
+  { title: "Send it again", text: "Networks retry. The feed sends the exact same message a second time.", act: "again",
+    ok: c => c === "retry", done: "Recognised as a repeat, so nothing changed." },
+  { title: "Send a newer version", text: "Contract A, version 3, now says net 45 days.",
+    form: { company: "alder", contract: "A", version: 3, days: 45, fin: false }, act: "send",
+    ok: (c, a) => c === "applied" && a.alder_operations.days === 45, done: "The answer follows the newest version: 45 days." },
+  { title: "An old version arrives late", text: "Version 2 (net 60 days) shows up after version 3.",
+    form: { company: "alder", contract: "A", version: 2, days: 60, fin: false }, act: "send",
+    ok: (c, a) => c === "stale" && a.alder_operations.days === 45, done: "Ignored. The answer never goes backwards." },
+  { title: "Try to rewrite history", text: "Send version 3 again, but with 60 days instead of 45.",
+    form: { company: "alder", contract: "A", version: 3, days: 60, fin: false }, act: "send",
+    ok: c => c === "revision_conflict", done: "Rejected. A stored version can't be changed." },
+  { title: "Add a finance-only contract", text: "Contract B, version 1: net 60 days, for the finance team only.",
+    form: { company: "alder", contract: "B", version: 1, days: 60, fin: true }, act: "send",
+    ok: (c, a) => c === "applied" && a.alder_operations.days === 45 && a.alder_finance.s === "conflicting_evidence",
+    done: "Operations can't see it, so it still says 45. Finance sees two contracts that disagree, so it refuses to guess." },
+  { title: "Withdraw contract A", text: "Contract A is withdrawn (version 4).",
+    form: { company: "alder", contract: "A", version: 4, days: 45, fin: false }, act: "withdraw",
+    ok: (c, a) => c === "applied" && a.alder_operations.s === "insufficient_evidence" && a.alder_finance.days === 60,
+    done: "Operations has no answer now: there's no fallback to old versions. Finance only has contract B left: 60 days." },
+];
+function drawGuide() {
+  const dots = `<div class="dots">${STEPS.map((_, i) => `<span class="${i < S.step ? "on" : ""}"></span>`).join("")}</div>`;
+  const prev = S.lastDone ? `<div class="done">✓ ${esc(S.lastDone)}</div>` : "";
+  if (S.step >= STEPS.length) {
+    $("guide").innerHTML = `<div class="text">${prev}<div class="title">🏆 You've seen every rule.</div>
+      <div class="muted">Keep playing with the form, or press <b>Start over</b>.</div>${dots}</div>`;
+    return;
+  }
+  const st = STEPS[S.step];
+  $("guide").innerHTML = `<div class="text">${prev}<div class="step">Try this · step ${S.step + 1} of ${STEPS.length}</div>
+    <div class="title">${esc(st.title)}</div><div>${esc(st.text)}</div>${dots}</div>
+    <div><button class="primary" id="doStep">▶ Do it for me</button><div class="small muted" style="margin-top:6px;text-align:center">or use the form yourself</div></div>`;
+  $("doStep").onclick = doStep;
+}
+function doStep() {
+  const st = STEPS[S.step];
+  if (st.form) { Object.assign(form, st.form); $("fVersion").value = st.form.version; drawForm(); }
+  if (st.act === "send") sendContract();
+  if (st.act === "again") sendAgain();
+  if (st.act === "withdraw") withdraw();
+}
+function checkStep(code) {
+  const st = STEPS[S.step];
+  if (!st || !S.answers) return;
+  if (st.ok(code, S.answers)) { S.lastDone = st.done; S.step++; toast("✓ " + st.title, "win"); }
+}
+
+// ================= form =================
+const form = { company: "alder", contract: "A", days: 30, fin: false };
+const current = () => S.docs[form.company][form.contract];
+const excerpt = () => `Supplier agreement\nPayment terms: net ${form.days} days.`;
+const visibility = () => form.fin ? "finance" : "operations";
+function seg(el, options, field) {
+  el.innerHTML = options.map(([v, l]) => `<button data-v="${v}" class="${String(form[field]) === String(v) ? "on" : ""}">${l}</button>`).join("");
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    form[field] = options.find(o => String(o[0]) === b.dataset.v)[0];
+    if (field !== "days") $("fVersion").value = (current()?.rev || 0) + 1;  // suggest the next version
+    drawForm();
+  });
+}
+function drawForm() {
+  seg($("fCompany"), [["alder", "🏢 Alder"], ["birch", "🏢 Birch"]], "company");
+  seg($("fContract"), [["A", "A"], ["B", "B"]], "contract");
+  seg($("fDays"), [[30, "30 days"], [45, "45 days"], [60, "60 days"]], "days");
+  $("fFin").checked = form.fin;
+  const v = Number($("fVersion").value), cur = current(), seen = seenOf(form.company, form.contract)[v], h = $("vHint");
+  if (seen === `${visibility()}|${excerpt()}`) { h.className = "vhint warn"; h.textContent = "Already sent exactly this, so it's a duplicate."; }
+  else if (seen) { h.className = "vhint bad"; h.textContent = `Version ${v} was already sent with other content, so it will be rejected.`; }
+  else if (!cur) { h.className = "vhint ok"; h.textContent = "New contract."; }
+  else if (v > cur.rev) { h.className = "vhint ok"; h.textContent = `Newer than stored version ${cur.rev}, so it will replace it.`; }
+  else { h.className = "vhint warn"; h.textContent = `Older than stored version ${cur.rev}, so it will be ignored.`; }
+  $("againBtn").disabled = !S.last;
+}
+$("fFin").onchange = () => { form.fin = $("fFin").checked; drawForm(); };
+$("vDown").onclick = () => { $("fVersion").value = Math.max(1, Number($("fVersion").value) - 1); drawForm(); };
+$("vUp").onclick = () => { $("fVersion").value = Number($("fVersion").value) + 1; drawForm(); };
+$("fVersion").oninput = drawForm;
+
+// ================= sending =================
+const RESULT = {
+  applied:            ["ok",   "Saved",           "Now the current version of this contract."],
+  stale:              ["warn", "Ignored",         "A newer version is already stored."],
+  retry:              ["ok",   "Repeat",          "Same message as before. Nothing changed."],
+  duplicate_revision: ["ok",   "Already have it", "This version with this content is already stored."],
+  revision_conflict:  ["bad",  "Rejected",        "This version already exists with different content."],
+  event_id_reused:    ["bad",  "Rejected",        "That message id was already used for something else."],
+};
+const daysIn = ev => Number(/net (\d+) days/.exec(ev.excerpt || "")?.[1]) || null;
+let busy = false;
+async function send(ev, label, co) {
+  if (!connected()) return showConnect(false);
+  if (busy) return;
+  busy = true;
+  try {
+    S.last = { ev, label: label.replace(/ \(again\)$/, ""), co };
+    const { status, data, ms, reqId } = await call("/events", co + "_feed", JSON.stringify(ev));
+    const code = data?.status || data?.error?.code || `error_${status}`;
+    S.trace = { co, ev, status, data, code, ms, reqId, supplier: supplier() };
+    if (status === 401) { save(); drawTrace(); return showConnect(true); }
+    const [tone, title, why] = RESULT[code] || ["bad", `Error ${status}`, data?.error?.message || "Unexpected response"];
+    const c = ev.document_id.split("-").pop();
+    if (["applied", "stale", "duplicate_revision"].includes(code)) {
+      seenOf(co, c)[ev.revision] = ev.operation === "withdraw" ? "withdraw" : `${ev.visibility}|${ev.excerpt}`;
+    }
+    if (code === "applied") {
+      S.docs[co][c] = ev.operation === "withdraw" ? { rev: ev.revision, withdrawn: true }
+        : { rev: ev.revision, days: daysIn(ev), fin: ev.visibility === "finance" };
+      S.flash = `${co}-${c}`;
+      if (co === form.company && c === form.contract) $("fVersion").value = ev.revision + 1;
+    }
+    S.feed.unshift({ tone, title, why, label: `${CO[co]} · ${label}` });
+    S.feed = S.feed.slice(0, 5);
+    await refreshAnswers();
+    checkStep(code);
+    save(); drawAll();
+  } finally { busy = false; }
+}
+function sendContract() {
+  const v = Number($("fVersion").value);
+  if (!(v >= 1)) return toast("Version must be 1 or more.", "bad");
+  const ev = { event_id: `play-${S.tag}-${++S.seq}`, document_id: docId(form.contract), revision: v, operation: "upsert",
+    supplier: supplier(), visibility: visibility(), excerpt: excerpt() };
+  send(ev, `Contract ${form.contract} v${v} · net ${form.days}${form.fin ? " · 🔒" : ""}`, form.company);
+}
+function sendAgain() { if (S.last) send(S.last.ev, S.last.label + " (again)", S.last.co); }
+function withdraw() {
+  const v = Number($("fVersion").value);
+  const ev = { event_id: `play-${S.tag}-${++S.seq}`, document_id: docId(form.contract), revision: v, operation: "withdraw" };
+  send(ev, `Withdraw contract ${form.contract} (v${v})`, form.company);
+}
+$("sendBtn").onclick = sendContract;
+$("againBtn").onclick = sendAgain;
+$("withdrawBtn").onclick = withdraw;
+
+// ================= answers =================
+async function refreshAnswers() {
+  if (!connected()) return;
+  const res = await Promise.all(READERS.map(k => call("/answers", k, JSON.stringify({ supplier: supplier(), question: "What are the payment terms?" }))));
+  if (res.some(r => r.status === 401)) return showConnect(true);
+  const sig = a => `${a.s}|${a.days}|${a.cites.map(c => c.doc + c.rev).join()}`;
+  const prev = S.answers || {}, next = {};
+  READERS.forEach((k, i) => {
+    const d = res[i].data || {};
+    next[k] = { status: res[i].status, s: d.status, days: d.net_days, err: d.error?.message,
+      cites: (d.citations || []).map(c => ({ doc: c.document_id.split("-").pop(), rev: c.revision, line: c.line })) };
+    next[k].changed = !!prev[k] && sig(prev[k]) !== sig(next[k]);
+  });
+  S.answers = next;
+}
+
+// ================= drawing =================
+function drawBoard() {
+  for (const co of ["alder", "birch"]) {
+    const docs = Object.entries(S.docs[co]).sort();
+    $("shelf-" + co).innerHTML = docs.length ? docs.map(([c, d]) => `
+      <div class="doc ${d.withdrawn ? "removed" : ""} ${S.flash === `${co}-${c}` ? "flash" : ""}">
+        <div class="name">📄 Contract ${c} <span class="muted small">· v${d.rev}</span></div>
+        <div class="terms">${d.withdrawn ? "Withdrawn" : `Net ${d.days} days`}</div>
+        ${d.fin && !d.withdrawn ? `<span class="tag lock">🔒 Finance only</span>` : ""}
+      </div>`).join("") : `<div class="none">Nothing yet.</div>`;
+  }
+  S.flash = null;
+  $("feed").innerHTML = S.feed.length
+    ? S.feed.map(f => `<div class="item">${esc(f.label)} → <span class="tag ${f.tone}">${esc(f.title)}</span><div class="why">${esc(f.why)}</div></div>`).join("")
+    : `<div class="none">Your messages, and what happened to them, appear here.</div>`;
+}
+function drawAnswers() {
+  const a = S.answers || {};
+  $("answers").innerHTML = READERS.map(k => {
+    const x = a[k], co = k.split("_")[0];
+    if (!x) return `<div class="ans"><div class="who ${co}">${TEAM[k]}</div><div class="big muted">…</div></div>`;
+    let tone, big, note = "";
+    if (x.status !== 200) { tone = "bad"; big = "Error"; note = x.err || ""; }
+    else if (x.s === "answered") { tone = "ok"; big = `Net ${x.days} days`; }
+    else if (x.s === "conflicting_evidence") { tone = "bad"; big = "Documents disagree"; }
+    else { tone = "warn"; big = "No answer"; note = "No contract this team can read states the terms."; }
+    const src = x.cites.map(c => `<div class="src">Contract ${esc(c.doc)} v${c.rev}: <code>${esc(c.line)}</code></div>`).join("");
+    return `<div class="ans ${tone} ${x.changed ? "changed" : ""}"><div class="who ${co}">${TEAM[k]}</div><div class="big">${big}</div>${src}${note ? `<div class="src">${esc(note)}</div>` : ""}</div>`;
+  }).join("");
+}
+function drawAll() { drawGuide(); drawForm(); drawBoard(); drawAnswers(); drawTrace(); }
+
+// ================= behind the scenes =================
+// Mirrors app/main.py -> app/auth.py -> app/validation.py -> app/ingest.py step by step,
+// using the real response to decide which branch the server took.
+const q = v => v === null || v === undefined ? "NULL" : typeof v === "number" || typeof v === "boolean" ? String(v) : `'${String(v).replace(/'/g, "''")}'`;
+function ps(state, title, where, text, sql) {
+  const mark = { ok: "✓", stop: "✗", halt: "↩", skip: "–" }[state];
+  return `<div class="ps ${state}"><div class="m">${mark}</div><div><div class="t">${esc(title)}</div><div class="w">${esc(where)}</div>
+    <div class="x">${text}</div>${sql ? `<details><summary>Show SQL</summary><pre class="sql">${esc(sql)}</pre></details>` : ""}</div></div>`;
+}
+function drawTrace() {
+  const t = S.trace;
+  if (!t) { $("trace").innerHTML = `<div class="none">Send a message, then look here: every step the server takes is shown, with the real SQL.</div>`; return; }
+  const { co, ev, status, data, code, ms } = t;
+  const ident = `${co}_feed`, op = ev.operation, rev = ev.revision, doc = ev.document_id, eid = ev.event_id;
+  const b = s => `<b>${esc(s)}</b>`;
+  let html = "", stopped = false;
+  const step = (state, ...rest) => { html += ps(stopped && state !== "stop" ? "skip" : state, ...rest); };
+
+  // 1. key
+  if (status === 401) { step("stop", "Check the key", "app/auth.py · lookup_credential", "The key's SHA-256 fingerprint isn't in api_credentials, so the server answers 401 before touching anything else."); stopped = true; }
+  else step("ok", "Check the key", "app/auth.py · lookup_credential",
+    `The key is hashed with SHA-256 and looked up. It belongs to ${b(ident)}: company ${b(co)}, role ${b("feed")}. Feeds are allowed on /events. The company always comes from the key, never from the message.`,
+    `SELECT identity, company_id, role\nFROM api_credentials\nWHERE token_sha256 = '<sha256 of the key>' AND disabled_at IS NULL;`);
+
+  // 2. validation
+  if (status === 400 || status === 422) { step("stop", "Validate the message", "app/validation.py · validate_event", `Rejected with ${status}: ${esc(data?.error?.message || "")}. The database is never touched.`); stopped = true; }
+  else step("ok", "Validate the message", "app/validation.py · validate_event",
+    `Well-formed JSON, no unknown fields, revision ${b(rev)} is a positive whole number, operation ${b(op)}${op === "upsert" ? ` with visibility ${b(ev.visibility)}` : " with no content fields"}. Two fingerprints are computed: one of the whole message, one of just the business fields.`);
+
+  // 3. transaction
+  step("ok", "Start one transaction", "app/ingest.py · record_event", "Everything below happens all together or not at all.", "BEGIN;");
+
+  // step 1: event id
+  const sql1 = `INSERT INTO feed_events\n  (company_id, event_id, document_id, revision, operation,\n   payload, payload_sha256, outcome, received_by)\nVALUES (${q(co)}, ${q(eid)}, ${q(doc)}, ${rev}, ${q(op)},\n   '{…message…}', '<sha256 of message>', 'pending', ${q(ident)})\nON CONFLICT (company_id, event_id) DO NOTHING;`;
+  if (code === "retry") {
+    step("halt", "1 · Claim the event id", "feed_events", `A row for event ${b(eid)} already exists, and the stored fingerprint of the whole message matches. It's a network retry: the original outcome (${b(data?.original_status)}) is returned and nothing changes.`, sql1);
+    stopped = true;
+  } else if (code === "event_id_reused") {
+    step("stop", "1 · Claim the event id", "feed_events", `Event ${b(eid)} exists with a different fingerprint, so the server raises a conflict (409 event_id_reused).`, sql1);
+    stopped = true;
+  } else step("ok", "1 · Claim the event id", "feed_events", `New event id ${b(eid)}, so a row is inserted with outcome “pending”.`, sql1);
+
+  // step 2: revision
+  const sql2 = `INSERT INTO document_revisions\n  (company_id, document_id, revision, operation, supplier,\n   visibility, excerpt, business_sha256, first_event_id)\nVALUES (${q(co)}, ${q(doc)}, ${rev}, ${q(op)}, ${q(ev.supplier ?? null)},\n   ${q(ev.visibility ?? null)}, '…', '<sha256 of business fields>', ${q(eid)})\nON CONFLICT (company_id, document_id, revision) DO NOTHING;`;
+  let dup = false;
+  if (!stopped && code === "revision_conflict") {
+    step("stop", "2 · Claim the document version", "document_revisions", `Version ${b(rev)} of this contract was already recorded with a <b>different</b> content fingerprint. Two different “version ${rev}”s can't both be true, so the server raises a conflict.`, sql2);
+    stopped = true;
+  } else if (!stopped && code === "duplicate_revision") {
+    step("halt", "2 · Claim the document version", "document_revisions", `Version ${b(rev)} was already recorded with the <b>same</b> content fingerprint (under another event id). It's a duplicate, so the stored document isn't touched.`, sql2);
+    dup = true;
+  } else step("ok", "2 · Claim the document version", "document_revisions", `First time this server sees version ${b(rev)} of this contract, so it's recorded with its content fingerprint. (This check runs <i>before</i> the “is it older?” check, so even an old version with clashing content is rejected.)`, sql2);
+
+  // step 3: current state
+  const withdrawn = op === "withdraw";
+  const sql3 = `INSERT INTO documents\n  (company_id, document_id, revision, withdrawn, supplier, supplier_key,\n   visibility, excerpt, source_event_id)\nVALUES (${q(co)}, ${q(doc)}, ${rev}, ${withdrawn}, …)\nON CONFLICT (company_id, document_id) DO UPDATE SET\n   revision = EXCLUDED.revision, withdrawn = EXCLUDED.withdrawn, …\nWHERE documents.revision < EXCLUDED.revision\nRETURNING revision;`;
+  if (dup) html += ps("skip", "3 · Move the current version forward", "documents", "Skipped: duplicates don't change the document.", sql3);
+  else if (!stopped && code === "applied") step("ok", "3 · Move the current version forward", "documents",
+    `The stored version was lower (or there was none), so the row now holds version ${b(rev)}${withdrawn ? ", marked <b>withdrawn</b>" : ""}. Postgres checks the WHERE while holding the row lock, so even simultaneous messages can't overwrite a newer version.`, sql3);
+  else if (!stopped && code === "stale") step("halt", "3 · Move the current version forward", "documents",
+    `The stored version is ${b(data?.current_revision)}, which is higher, so the WHERE is false: nothing is updated and no row comes back. Outcome: <b>stale</b>.`, sql3);
+  else step("ok", "3 · Move the current version forward", "documents", "", sql3);
+
+  // step 4: outcome
+  step("ok", "4 · Remember the outcome", "feed_events",
+    `The outcome ${b(code)} is saved on the event row, so if this message is ever retried the same answer comes back. Current version of the contract: ${b(data?.current_revision)}.`,
+    `UPDATE feed_events SET outcome = ${q(code)}\nWHERE company_id = ${q(co)} AND event_id = ${q(eid)};\n\nSELECT revision FROM documents\nWHERE company_id = ${q(co)} AND document_id = ${q(doc)};`);
+
+  // end
+  const conflict = status === 409;
+  if (status === 200) html += ps("ok", "Commit and reply", "app/main.py", `COMMIT. Reply: <b>200</b> with status <b>${esc(code)}</b>, in ${ms} ms.`, "COMMIT;");
+  else if (conflict) html += ps("stop", "Roll back and reply", "app/main.py", `ROLLBACK: everything above is undone, including step 1, so the rejected message isn't stored at all. Reply: <b>409</b> ${esc(code)}, in ${ms} ms.`, "ROLLBACK;");
+  else if (status !== 401 && status !== 400 && status !== 422) html += ps("stop", "Reply", "app/main.py", `Reply: <b>${status}</b>. ${esc(data?.error?.message || "")}`);
+
+  const log = status === 200
+    ? { msg: "event recorded", request_id: t.reqId, company: co, event_id: eid, document_id: doc, revision: rev, status: code }
+    : conflict ? { msg: "event rejected", request_id: t.reqId, company: co, event_id: eid, document_id: doc, revision: rev, code } : null;
+  const shown = { ...ev, excerpt: ev.excerpt };
+
+  // answers
+  const a = S.answers || {};
+  const key = t.supplier.trim().toLowerCase();
+  const rows = READERS.map(k => {
+    const x = a[k]; if (!x) return "";
+    const [c, role] = k.split("_");
+    const found = x.cites.length ? x.cites.map(ci => `${esc(ci.doc)} v${ci.rev}: ${esc(ci.line.replace("Payment terms: ", ""))}`).join("<br>") : `<span class="muted">none</span>`;
+    const values = [...new Set(x.cites.map(ci => /net (\d+)/.exec(ci.line)?.[1]))];
+    const decision = x.s === "answered" ? `one value (${values[0]}) → <b>answered</b>` : x.s === "conflicting_evidence" ? `values ${values.join(" ≠ ")} → <b>disagree</b>` : `no lines → <b>no answer</b>`;
+    return `<tr><td><b>${esc(TEAM[k])}</b></td><td>${role === "finance" ? "operations + finance" : "operations only"}</td><td>${found}</td><td>${decision}</td></tr>`;
+  }).join("");
+
+  $("trace").innerHTML = `<div class="tgrid">
+    <div>
+      <div class="sub">📨 The request</div>
+      <div class="req">POST /events<br>Authorization: Bearer pt_•••••• <span class="muted">(${esc(ident)}'s key)</span><br><br>${esc(JSON.stringify(shown, null, 2)).replace(/\n/g, "<br>").replace(/  /g, "&nbsp;&nbsp;")}</div>
+      <div class="sub">🛠️ What the server did</div>
+      <div class="pipe">${html}</div>
+    </div>
+    <div>
+      <div class="sub">📬 The reply</div>
+      <div class="req">HTTP ${status}<br>${esc(JSON.stringify(data, null, 2) || "").replace(/\n/g, "<br>").replace(/  /g, "&nbsp;&nbsp;")}</div>
+      ${log ? `<div class="sub">📝 Server log line <span class="muted small">(no keys or contract text are ever logged)</span></div><div class="req">${esc(JSON.stringify(log))}</div>` : ""}
+      <div class="sub">❓ Then each team asked (app/answers.py)</div>
+      <p class="small muted" style="margin:0 0 6px">One query per team reads only the <b>current</b> version of each contract, for the team's own company, not withdrawn, and only visibilities the team may read. Then it keeps lines that look exactly like <code>Payment terms: net N days.</code></p>
+      <details style="margin-bottom:6px"><summary class="small" style="cursor:pointer;color:var(--accent)">Show SQL</summary><pre class="sql">${esc(`SELECT document_id, revision, excerpt
+FROM documents
+WHERE company_id   = '<the team's company>'
+  AND supplier_key = ${q(key)}
+  AND NOT withdrawn
+  AND visibility = ANY('<what the team may read>')
+ORDER BY document_id;`)}</pre></details>
+      <table class="ttable"><thead><tr><th>Team</th><th>May read</th><th>Lines found</th><th>Decision</th></tr></thead><tbody>${rows}</tbody></table>
+    </div>
+  </div>`;
+}
+
+// ================= keys =================
+function showConnect(problem) {
+  $("cTitle").textContent = problem ? "🔑 These keys don't work here" : "👋 Connect first";
+  $("cText").innerHTML = problem
+    ? "The service didn't recognise the saved keys. Use <b>demo_tokens.json</b> when the server uses Neon, or <b>local_tokens.json</b> for the local Docker database."
+    : "The playground plays each company's feed and teams, so it needs the demo access keys. You only do this once in this browser.";
+  $("cClose").hidden = !connected() || !!problem;
+  $("connect").hidden = false;
+}
+async function loadKeys(text) {
+  let obj; try { obj = JSON.parse(text); } catch { return toast("That isn't a keys file (not valid JSON).", "bad"); }
+  const candidate = {};
+  KEYS.forEach(k => { if (typeof obj[k] === "string") candidate[k] = obj[k].trim(); });
+  if (Object.keys(candidate).length < KEYS.length) return toast(`That file has ${Object.keys(candidate).length} of the 6 keys needed.`, "bad");
+  // Ask the service whether these keys are real before saving them.
+  const r = await fetch("/answers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + candidate.alder_operations },
+    body: JSON.stringify({ supplier: "key check", question: "What are the payment terms?" }) }).catch(() => null);
+  if (!r) return toast("Can't reach the service. Is the server running?", "bad");
+  if (r.status === 401) { showConnect(true); return toast("The service rejected these keys. Try the other keys file.", "bad"); }
+  keys = candidate;
+  localStorage.setItem("pt.keys", JSON.stringify(keys));
+  $("connect").hidden = true;
+  toast("Connected. Have fun!");
+  await refreshAnswers(); drawAll();
+}
+$("drop").onclick = () => $("keyFile").click();
+$("keyFile").onchange = async e => { const f = e.target.files[0]; if (f) loadKeys(await f.text()); e.target.value = ""; };
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) loadKeys(await f.text()); };
+$("keyPasteBtn").onclick = () => { loadKeys($("keyPaste").value); $("keyPaste").value = ""; };
+$("keysBtn").onclick = () => showConnect(false);
+$("cClose").onclick = () => { $("connect").hidden = true; };
+
+$("resetBtn").onclick = async () => {
+  if (!confirm("Start over with a new, empty supplier?")) return;
+  S = fresh(); Object.assign(form, { company: "alder", contract: "A", days: 30, fin: false }); $("fVersion").value = 1;
+  save(); drawAll(); await refreshAnswers(); drawAll();
+};
+
+// ================= start =================
+checkReady(); setInterval(checkReady, 15000);
+$("fVersion").value = (current()?.rev || 0) + 1;
+drawAll();
+if (!connected()) showConnect(false); else refreshAnswers().then(drawAll);
+</script>
+</body>
+</html>

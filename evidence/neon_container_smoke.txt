@@ -1,0 +1,26 @@
+# Smoke check: the production container image (Dockerfile) running against Neon (2026-12-18T23:30:46)
+# docker build -t procurement-evidence . ; docker run --env-file .env -p 8090:8000 procurement-evidence
+# python -m scripts.smoke --base-url http://localhost:8090 --tokens .secrets/demo_tokens.json
+
+readyz            -> 200 {"status":"ready","database":"ok","schema_version":2}
+answers alder_operations  -> 200 status=conflicting_evidence net_days=None citations=2
+answers alder_finance     -> 200 status=conflicting_evidence net_days=None citations=3
+answers birch_operations  -> 200 status=answered net_days=90 citations=1
+answers birch_finance     -> 200 status=answered net_days=90 citations=1
+reader on /events -> 403 (expect 403)
+SMOKE OK
+
+# Note on alder answers: besides the fixture documents, Neon also holds one
+# document added by hand while testing the UI (alder DOC-1, event "ui-...",
+# "Payment terms: net 99 days.", operations). So Alder now has two current
+# documents that disagree (terms-02 net 30 vs DOC-1 net 99), and the service
+# correctly returns conflicting_evidence instead of picking one. The clean
+# post-replay smoke (alder_operations answered 30) is in neon_smoke.txt.
+
+# container log lines (JSON; no tokens, bodies or excerpts):
+{"ts": "2026-12-18 18:00:48,286", "level": "INFO", "msg": "request", "request_id": "3b3a8753c45f", "method": "POST", "path": "/answers", "status": 200, "identity": "alder_finance", "ms": 495.6}
+{"ts": "2026-12-18 18:00:48,747", "level": "INFO", "msg": "answer", "request_id": "da340381e0ba", "company": "birch", "role": "operations", "status": "answered", "citations": 1}
+{"ts": "2026-12-18 18:00:48,747", "level": "INFO", "msg": "request", "request_id": "da340381e0ba", "method": "POST", "path": "/answers", "status": 200, "identity": "birch_operations", "ms": 458.1}
+{"ts": "2026-12-18 18:00:49,210", "level": "INFO", "msg": "answer", "request_id": "bdb3e510c7e9", "company": "birch", "role": "finance", "status": "answered", "citations": 1}
+{"ts": "2026-12-18 18:00:49,211", "level": "INFO", "msg": "request", "request_id": "bdb3e510c7e9", "method": "POST", "path": "/answers", "status": 200, "identity": "birch_finance", "ms": 461.8}
+{"ts": "2026-12-18 18:00:49,501", "level": "INFO", "msg": "request", "request_id": "d70ec3a33113", "method": "POST", "path": "/events", "status": 403, "identity": null, "ms": 287.8}

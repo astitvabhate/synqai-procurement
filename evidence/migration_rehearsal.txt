@@ -1,0 +1,44 @@
+# Migration rehearsal on a disposable database (2026-12-18T23:30:09)
+# A throwaway Postgres 16 database is created, migrated, migrated again (must be a no-op), checked, then dropped.
+
+== create disposable database rehearsal_tmp
+NOTICE:  database "rehearsal_tmp" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE
+
+== status before
+  pending  0001_core_tables.sql
+  pending  0002_event_audit_index.sql
+2 pending
+
+== apply
+  pending  0001_core_tables.sql
+  pending  0002_event_audit_index.sql
+applied 0001_core_tables.sql
+applied 0002_event_audit_index.sql
+
+== apply again (expect nothing to do)
+  applied  0001_core_tables.sql
+  applied  0002_event_audit_index.sql
+nothing to apply
+
+== status after
+  applied  0001_core_tables.sql
+  applied  0002_event_audit_index.sql
+nothing to apply
+
+== tables
+                 List of relations
+ Schema |        Name        | Type  |    Owner    
+--------+--------------------+-------+-------------
+ public | api_credentials    | table | procurement
+ public | companies          | table | procurement
+ public | document_revisions | table | procurement
+ public | documents          | table | procurement
+ public | feed_events        | table | procurement
+ public | schema_migrations  | table | procurement
+(6 rows)
+
+
+== drop disposable database
+DROP DATABASE
