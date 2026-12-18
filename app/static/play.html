@@ -6,209 +6,225 @@
 <title>Synq Jr FDE Role Assignment</title>
 <style>
   :root {
-    --bg: #f3f4f7; --panel: #fff; --ink: #18202e; --muted: #667085; --line: #e2e5ea;
-    --accent: #2f5bea; --accent-soft: #eaf0ff; --accent-ink: #fff;
-    --ok: #127a57; --ok-bg: #e4f5ec; --warn: #8a5d00; --warn-bg: #fff3d1; --bad: #bf3219; --bad-bg: #fdeaea;
-    --alder: #2f7d6b; --birch: #8a4fbf;
+    --bg: #eef1f6; --panel: #ffffff; --ink: #141a26; --muted: #667085; --line: #e3e7ee; --soft: #f5f7fb;
+    --accent: #4f46e5; --accent-2: #7c3aed; --accent-soft: #eef0ff; --accent-ink: #fff;
+    --ok: #0f7b55; --ok-bg: #e3f6ed; --warn: #8a5a00; --warn-bg: #fff3d0; --bad: #c0331b; --bad-bg: #fde9e6;
+    --alder: #0f8f7a; --alder-soft: #e2f5f1; --birch: #8b4fd1; --birch-soft: #f2eafc;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 4px 14px rgba(16, 24, 40, .06);
     --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #11141a; --panel: #1a1f28; --ink: #e8ebf1; --muted: #98a2b3; --line: #2b3240;
-      --accent: #7a96ff; --accent-soft: #1e2643; --accent-ink: #0d1020;
-      --ok: #4fd1a1; --ok-bg: #12302a; --warn: #f2c14e; --warn-bg: #352b10; --bad: #ff7a66; --bad-bg: #3a1c18;
-      --alder: #5cc7ad; --birch: #c49af0;
+      --bg: #0d1017; --panel: #161b25; --ink: #e8ebf2; --muted: #9aa3b5; --line: #262d3b; --soft: #1b2130;
+      --accent: #8b85ff; --accent-2: #b18cff; --accent-soft: #23264a; --accent-ink: #0d1020;
+      --ok: #4fd1a1; --ok-bg: #11302a; --warn: #f2c14e; --warn-bg: #342a0f; --bad: #ff7f6b; --bad-bg: #3a1c18;
+      --alder: #4fd1b9; --alder-soft: #11302c; --birch: #c49af0; --birch-soft: #2a1f3d;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25);
     }
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
-  header { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-  header h1 { font-size: 18px; margin: 0; }
-  header a { color: var(--muted); font-size: 13px; }
-  header .me { font-size: 13px; color: var(--muted); }
-  header .me b { color: var(--ink); font-weight: 600; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 6px 11px; cursor: pointer; transition: border-color .15s, background .15s; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: none; color: #fff; font-weight: 700; }
+  .muted { color: var(--muted); }
+
+  /* ---------- page frame: fills the screen, no page scroll ---------- */
+  .app { height: 100vh; display: grid; grid-template-rows: auto auto 1fr; gap: 12px; padding: 12px 16px 14px; }
+  @media (max-width: 1100px), (max-height: 620px) { .app { height: auto; } }
+
+  header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 16px; }
+  header h1 { font-size: 17px; margin: 0; line-height: 1.15; }
+  header .me { font-size: 12.5px; color: var(--muted); }
   header .me a { color: var(--accent); text-decoration: none; }
   header .me a:hover { text-decoration: underline; }
   .spacer { flex: 1; }
-  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); margin-right: 6px; }
-  .dot.ok { background: var(--ok); } .dot.bad { background: var(--bad); }
-  .wrap { max-width: 1300px; margin: 0 auto; padding: 16px 24px 40px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
-  h2 { font-size: 15px; margin: 0 0 12px; }
-  button { font: inherit; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 7px 13px; cursor: pointer; }
-  button:hover:not(:disabled) { border-color: var(--accent); }
-  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
-  button:disabled { opacity: .45; cursor: default; }
-  .muted { color: var(--muted); } .small { font-size: 13px; }
+  .status { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-bg); } .dot.bad { background: var(--bad); }
 
-  /* guide */
-  .guide { display: flex; gap: 18px; align-items: center; margin-bottom: 16px; border-color: var(--accent); background: var(--accent-soft); flex-wrap: wrap; }
-  .guide .text { flex: 1; min-width: 260px; }
-  .guide .step { font-size: 12.5px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
-  .guide .title { font-size: 20px; font-weight: 800; margin: 2px 0; }
-  .guide .done { color: var(--ok); font-weight: 600; margin-bottom: 4px; }
-  .guide button.primary { font-size: 16px; padding: 10px 20px; }
-  .dots { display: flex; gap: 5px; margin-top: 8px; }
-  .dots span { width: 26px; height: 5px; border-radius: 3px; background: var(--line); }
-  .dots span.on { background: var(--ok); }
+  /* ---------- guide strip ---------- */
+  .guide { display: flex; align-items: center; gap: 16px; background: var(--panel); border-radius: 12px; padding: 10px 14px; box-shadow: var(--shadow); border-left: 4px solid var(--accent); }
+  .guide .badge { font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+  .guide .what { flex: 1; min-width: 0; }
+  .guide .title { font-weight: 800; font-size: 15px; }
+  .guide .text { color: var(--muted); font-size: 13px; }
+  .steps { display: flex; gap: 4px; }
+  .steps span { width: 20px; height: 5px; border-radius: 3px; background: var(--line); }
+  .steps span.on { background: var(--ok); }
+  .steps span.now { background: var(--accent); }
 
-  .grid { display: grid; grid-template-columns: 300px 1fr 1.2fr; gap: 16px; align-items: start; }
-  .grid > * { min-width: 0; }
-  @media (max-width: 1100px) { .grid { grid-template-columns: 300px 1fr; } .answers { grid-column: 1 / -1; } }
-  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  /* ---------- three columns ---------- */
+  .cols { display: grid; grid-template-columns: 270px 1fr 1.15fr; gap: 12px; min-height: 0; }
+  @media (max-width: 1100px) { .cols { grid-template-columns: 1fr; } }
+  .col { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .col-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+  .num { width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-size: 13px; flex: 0 0 24px; }
+  .col-head h2 { font-size: 14.5px; margin: 0; }
+  .col-head .hint { font-size: 12px; color: var(--muted); }
+  .col-head .right { margin-left: auto; }
 
-  /* form */
-  .field { margin-top: 12px; }
-  .lbl { font-weight: 600; font-size: 13px; margin-bottom: 5px; display: block; }
-  .seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
-  .seg button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
-  .stepper { display: inline-flex; align-items: center; gap: 6px; }
-  .stepper input { width: 60px; text-align: center; font: inherit; font-weight: 700; padding: 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--bg); color: var(--ink); }
-  .vhint { font-size: 12.5px; margin-top: 5px; }
-  .vhint.warn { color: var(--warn); } .vhint.bad { color: var(--bad); } .vhint.ok { color: var(--ok); }
-  .check { display: flex; gap: 8px; align-items: center; font-size: 14px; cursor: pointer; }
-  .check input { width: 17px; height: 17px; }
-  .send { width: 100%; margin-top: 16px; font-size: 16px; padding: 10px; }
-  .more { display: flex; gap: 8px; margin-top: 8px; }
-  .more button { flex: 1; font-size: 13px; padding: 6px; }
+  /* ---------- ① send ---------- */
+  .field { margin-bottom: 10px; }
+  .lbl { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .03em; }
+  .seg { display: flex; gap: 4px; }
+  .seg button { flex: 1; padding: 6px 4px; }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  .seg.co button.on[data-v="alder"] { background: var(--alder); border-color: var(--alder); color: #fff; }
+  .seg.co button.on[data-v="birch"] { background: var(--birch); border-color: var(--birch); color: #fff; }
+  .stepper { display: flex; gap: 4px; }
+  .stepper input { flex: 1; min-width: 0; text-align: center; font: inherit; font-weight: 800; font-size: 15px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); }
+  .stepper button { width: 36px; font-weight: 800; }
+  .vhint { font-size: 12px; margin-top: 4px; min-height: 17px; }
+  .vhint.ok { color: var(--ok); } .vhint.warn { color: var(--warn); } .vhint.bad { color: var(--bad); }
+  .check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; cursor: pointer; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  .check input { width: 16px; height: 16px; margin: 0; }
+  .send { margin-top: auto; }
+  .send .primary { width: 100%; padding: 10px; font-size: 15px; }
+  .send .row { display: flex; gap: 6px; margin-top: 6px; }
+  .send .row button { flex: 1; font-size: 12.5px; padding: 6px; }
 
-  /* stored */
-  .shelves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .shelf h3 { margin: 0 0 8px; font-size: 14px; }
-  .shelf.alder h3 { color: var(--alder); } .shelf.birch h3 { color: var(--birch); }
-  .doc { border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; background: var(--bg); }
-  .doc .name { font-weight: 700; font-size: 13.5px; }
-  .doc .terms { font-size: 18px; font-weight: 800; }
-  .doc.removed .terms { text-decoration: line-through; color: var(--muted); }
-  .doc.flash { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .none { color: var(--muted); font-size: 13px; padding: 6px 0; }
-  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
-  .tag.ok { background: var(--ok-bg); color: var(--ok); border-color: transparent; }
-  .tag.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
-  .tag.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent; }
-  .tag.lock { background: var(--accent-soft); color: var(--accent); border-color: transparent; margin-top: 4px; }
-  .feed { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
-  .item { padding: 6px 0; font-size: 13.5px; border-bottom: 1px dashed var(--line); animation: pop .3s ease-out; }
-  .item:last-child { border-bottom: none; }
-  .item .why { color: var(--muted); font-size: 12.5px; }
-  @keyframes pop { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+  /* ---------- ② server ---------- */
+  .verdict { border-radius: 10px; padding: 9px 12px; font-weight: 800; font-size: 14.5px; margin-bottom: 8px; }
+  .verdict.ok { background: var(--ok-bg); color: var(--ok); }
+  .verdict.warn { background: var(--warn-bg); color: var(--warn); }
+  .verdict.bad { background: var(--bad-bg); color: var(--bad); }
+  .verdict.idle { background: var(--soft); color: var(--muted); font-weight: 600; }
+  .lesson { font-size: 12.5px; background: var(--accent-soft); border-radius: 8px; padding: 7px 10px; margin-bottom: 8px; }
+  .checks { flex: 1; min-height: 0; overflow: auto; }
+  .qa { display: flex; gap: 9px; padding: 5px 0; }
+  .qa .m { flex: 0 0 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 11px; background: var(--ok-bg); color: var(--ok); margin-top: 1px; }
+  .qa.halt .m { background: var(--warn-bg); color: var(--warn); }
+  .qa.stop .m { background: var(--bad-bg); color: var(--bad); }
+  .qa.skip { opacity: .4; }
+  .qa.skip .m { background: var(--soft); color: var(--muted); }
+  .qa.wait { opacity: .55; }
+  .qa.wait .m { background: var(--soft); color: var(--muted); }
+  .qa .q { font-weight: 700; font-size: 13px; }
+  .qa .a { font-size: 12.5px; color: var(--muted); }
+  .db { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 6px; }
+  .db .lbl { margin-bottom: 6px; }
+  .shelves { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .shelf { border-radius: 9px; padding: 7px 9px; min-height: 58px; }
+  .shelf.alder { background: var(--alder-soft); } .shelf.birch { background: var(--birch-soft); }
+  .shelf b { font-size: 12.5px; }
+  .shelf.alder b { color: var(--alder); } .shelf.birch b { color: var(--birch); }
+  .chip { display: inline-block; font-size: 12px; background: var(--panel); border-radius: 6px; padding: 2px 7px; margin: 4px 4px 0 0; box-shadow: var(--shadow); }
+  .chip.gone { text-decoration: line-through; color: var(--muted); }
+  .chip.flash { outline: 2px solid var(--accent); }
+  .none { color: var(--muted); font-size: 12.5px; }
 
-  /* answers */
-  .agrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .agrid > * { min-width: 0; }
-  .ans { border-radius: 12px; padding: 11px 13px; border: 1px solid var(--line); transition: box-shadow .4s; }
+  /* ---------- ③ teams ---------- */
+  .teams { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+  .ans { border-radius: 12px; padding: 10px 12px; border: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; overflow: hidden; transition: box-shadow .3s; }
   .ans.ok { background: var(--ok-bg); border-color: transparent; }
   .ans.warn { background: var(--warn-bg); border-color: transparent; }
   .ans.bad { background: var(--bad-bg); border-color: transparent; }
   .ans.changed { box-shadow: 0 0 0 3px var(--accent); }
-  .ans .who { font-size: 12.5px; font-weight: 700; }
+  .ans .who { font-size: 12.5px; font-weight: 800; }
   .ans .who.alder { color: var(--alder); } .ans .who.birch { color: var(--birch); }
-  .ans .big { font-size: 21px; font-weight: 800; line-height: 1.2; margin: 3px 0; }
+  .ans .reads { font-size: 11.5px; color: var(--muted); }
+  .ans .big { font-size: 22px; font-weight: 800; line-height: 1.15; margin: 6px 0 4px; }
   .ans.ok .big { color: var(--ok); } .ans.warn .big { color: var(--warn); } .ans.bad .big { color: var(--bad); }
-  .ans .src { font-size: 12px; color: var(--muted); }
+  .ans .src { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ans .src code { font-family: var(--mono); color: var(--ink); }
+  .ans .note { font-size: 12px; color: var(--muted); }
+  .foot { font-size: 12px; color: var(--muted); margin-top: 8px; }
 
-  /* behind the scenes */
-  .trace { margin-top: 16px; }
-  .trace h2 .muted { font-weight: 500; font-size: 13px; }
-  .verdict { font-size: 18px; font-weight: 800; padding: 10px 14px; border-radius: 10px; margin-bottom: 12px; }
-  .verdict.ok { background: var(--ok-bg); color: var(--ok); }
-  .verdict.warn { background: var(--warn-bg); color: var(--warn); }
-  .verdict.bad { background: var(--bad-bg); color: var(--bad); }
-  .tgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-  .tgrid > * { min-width: 0; }
-  @media (max-width: 1000px) { .tgrid { grid-template-columns: 1fr; } }
-  .sub { font-weight: 700; font-size: 13.5px; margin: 0 0 8px; color: var(--muted); }
-  .qa { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
-  .qa:last-child { border-bottom: none; }
-  .qa .m { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 12px; background: var(--ok-bg); color: var(--ok); margin-top: 1px; }
-  .qa.halt .m { background: var(--warn-bg); color: var(--warn); }
-  .qa.stop .m { background: var(--bad-bg); color: var(--bad); }
-  .qa.skip { opacity: .45; }
-  .qa.skip .m { background: var(--bg); color: var(--muted); }
-  .qa .qq { font-weight: 600; font-size: 14px; }
-  .qa .aa { font-size: 13.5px; color: var(--muted); }
-  .team { padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: 13.5px; }
-  .team:last-child { border-bottom: none; }
-  .team .r { font-weight: 700; }
-  .tech { margin-top: 14px; }
-  .tech > summary { cursor: pointer; color: var(--accent); font-size: 13px; }
-  .req { font-family: var(--mono); font-size: 12px; background: var(--bg); border-radius: 8px; padding: 8px 10px; margin: 6px 0 10px; overflow-x: auto; white-space: pre; }
-
-  /* connect */
-  .overlay { position: fixed; inset: 0; background: rgba(10, 14, 22, .55); display: grid; place-items: center; z-index: 5; padding: 20px; }
-  .overlay .card { max-width: 500px; text-align: center; padding: 26px; }
-  .overlay h1 { margin: 0 0 8px; font-size: 22px; }
-  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; margin-top: 16px; cursor: pointer; color: var(--muted); }
+  /* ---------- dialogs ---------- */
+  .overlay { position: fixed; inset: 0; background: rgba(8, 11, 18, .55); display: grid; place-items: center; z-index: 5; padding: 20px; }
+  .dialog { background: var(--panel); border-radius: 16px; box-shadow: var(--shadow); padding: 24px; width: min(520px, 100%); max-height: 90vh; overflow: auto; }
+  .dialog.wide { width: min(820px, 100%); }
+  .dialog h1 { margin: 0 0 6px; font-size: 20px; }
+  .drop { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; margin-top: 14px; cursor: pointer; color: var(--muted); text-align: center; }
   .drop:hover, .drop.over { border-color: var(--accent); color: var(--accent); }
-  .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); padding: 10px 18px; border-radius: 10px; background: var(--ink); color: var(--panel); font-size: 14px; z-index: 9; animation: pop .3s; }
+  .tlbl { font-weight: 700; font-size: 12.5px; color: var(--muted); margin: 12px 0 4px; }
+  .code { font-family: var(--mono); font-size: 12px; background: var(--soft); border-radius: 8px; padding: 8px 10px; overflow-x: auto; white-space: pre; margin: 0; }
+  textarea { width: 100%; font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--soft); color: var(--ink); padding: 8px; }
+  .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 9px 18px; border-radius: 10px; background: var(--ink); color: var(--panel); font-size: 13.5px; z-index: 9; animation: pop .3s; }
   .toast.win { background: var(--ok); color: #fff; font-weight: 700; }
   .toast.bad { background: var(--bad); color: #fff; }
+  @keyframes pop { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Synq Jr FDE Role Assignment</h1>
-  <span class="me">by <b>Astitva Bhate</b> · <a href="mailto:bhateastitva@gmail.com">bhateastitva@gmail.com</a></span>
-  <span class="spacer"></span>
-  <span id="ready" class="small"><span class="dot"></span>checking…</span>
-  <button id="keysBtn">🔑 Keys</button>
-  <button id="resetBtn">↺ Start over</button>
-</header>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>Synq Jr FDE Role Assignment</h1>
+        <div class="me">by <b>Astitva Bhate</b> · <a href="mailto:bhateastitva@gmail.com">bhateastitva@gmail.com</a></div>
+      </div>
+    </div>
+    <span class="spacer"></span>
+    <span class="status" id="ready"><span class="dot"></span>checking…</span>
+    <button id="keysBtn">🔑 Keys</button>
+    <button id="resetBtn">↺ Start over</button>
+  </header>
 
-<div class="wrap">
-  <section class="card guide" id="guide"></section>
+  <section class="guide" id="guide"></section>
 
-  <div class="grid">
-    <section class="card">
-      <h2>📤 Send a contract</h2>
-      <div><span class="lbl">From</span><div class="seg" id="fCompany"></div></div>
+  <div class="cols">
+    <!-- ① send -->
+    <section class="col">
+      <div class="col-head"><div class="num">1</div><div><h2>Send a contract</h2><div class="hint">You are a company's document feed</div></div></div>
+      <div class="field"><span class="lbl">From</span><div class="seg co" id="fCompany"></div></div>
       <div class="field"><span class="lbl">Contract</span><div class="seg" id="fContract"></div></div>
       <div class="field"><span class="lbl">Version</span>
         <div class="stepper"><button id="vDown">−</button><input id="fVersion" type="number" min="1" value="1"><button id="vUp">+</button></div>
         <div class="vhint" id="vHint"></div>
       </div>
       <div class="field"><span class="lbl">Payment terms</span><div class="seg" id="fDays"></div></div>
-      <div class="field"><label class="check"><input type="checkbox" id="fFin"> 🔒 Finance team only</label></div>
-      <button class="primary send" id="sendBtn">📤 Send</button>
-      <div class="more">
-        <button id="againBtn" title="Send the previous message again, exactly as it was">🔁 Send again</button>
-        <button id="withdrawBtn" title="Remove this contract">🗑️ Withdraw</button>
+      <label class="check"><input type="checkbox" id="fFin"> 🔒 Finance team only</label>
+      <div class="send">
+        <button class="primary" id="sendBtn">📤 Send</button>
+        <div class="row"><button id="againBtn" title="Send the previous message again, exactly as it was">🔁 Send again</button><button id="withdrawBtn" title="Remove this contract">🗑️ Withdraw</button></div>
       </div>
     </section>
 
-    <section class="card">
-      <h2>🗂️ Stored contracts</h2>
-      <div class="shelves">
-        <div class="shelf alder"><h3>🏢 Alder</h3><div id="shelf-alder"></div></div>
-        <div class="shelf birch"><h3>🏢 Birch</h3><div id="shelf-birch"></div></div>
-      </div>
-      <div class="feed" id="feed"></div>
+    <!-- ② server -->
+    <section class="col">
+      <div class="col-head"><div class="num">2</div><div><h2>The server checks it</h2><div class="hint">In this order, all in one database transaction</div></div>
+        <button class="right" id="techBtn" disabled>&lt;/&gt; Details</button></div>
+      <div class="verdict idle" id="verdict">Send something to see what happens.</div>
+      <div class="lesson" id="lesson" hidden></div>
+      <div class="checks" id="checks"></div>
+      <div class="db"><span class="lbl">🗄️ Saved now (current version of each contract)</span><div class="shelves" id="shelves"></div></div>
     </section>
 
-    <section class="card answers">
-      <h2>❓ “What are the payment terms?”</h2>
-      <div class="agrid" id="answers"></div>
-      <p class="small muted" style="margin:10px 0 0">Every team asks again after each message. A blue outline means the answer just changed.</p>
+    <!-- ③ teams -->
+    <section class="col">
+      <div class="col-head"><div class="num">3</div><div><h2>What each team sees</h2><div class="hint">Every team asks “What are the payment terms?” after each message</div></div></div>
+      <div class="teams" id="answers"></div>
+      <div class="foot">A team only sees the <b>newest</b> version of its <b>own</b> company's contracts. Withdrawn contracts never count. Blue outline = just changed.</div>
     </section>
   </div>
-
-  <section class="card trace">
-    <h2>⚙️ How the backend handled your last message</h2>
-    <div id="trace"></div>
-  </section>
 </div>
 
+<!-- connect -->
 <div class="overlay" id="connect" hidden>
-  <div class="card">
+  <div class="dialog">
     <h1 id="cTitle">👋 Connect first</h1>
-    <p class="muted" id="cText"></p>
-    <div class="drop" id="drop">Click to choose <b>demo_tokens.json</b><br><span class="small">(in <code>d:\synqai assignment\.secrets</code>). If you were sent a demo link, open that link instead.</span></div>
-    <details style="margin-top:14px;text-align:left"><summary class="small muted" style="cursor:pointer">File picker not working? Paste the file's contents instead</summary>
-      <textarea id="keyPaste" rows="4" style="width:100%;margin-top:8px;font-family:var(--mono);font-size:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px" placeholder='{"alder_feed": "pt_…", …}'></textarea>
+    <p class="muted" id="cText" style="margin:0"></p>
+    <div class="drop" id="drop">Click to choose <b>demo_tokens.json</b><br><span style="font-size:12.5px">(in the project's <code>.secrets</code> folder). If you were sent a demo link, open that link instead.</span></div>
+    <details style="margin-top:12px"><summary class="muted" style="cursor:pointer;font-size:13px">File picker not working? Paste the file's contents</summary>
+      <textarea id="keyPaste" rows="4" style="margin-top:8px" placeholder='{"alder_feed": "pt_…", …}'></textarea>
       <button id="keyPasteBtn" style="margin-top:6px">Use pasted keys</button></details>
-    <div style="margin-top:14px"><button id="cClose" hidden>Close</button></div>
+    <div style="margin-top:14px;text-align:right"><button id="cClose" hidden>Close</button></div>
+  </div>
+</div>
+
+<!-- technical details -->
+<div class="overlay" id="tech" hidden>
+  <div class="dialog wide">
+    <div style="display:flex;align-items:center"><h1 style="flex:1">&lt;/&gt; Technical details of the last message</h1><button id="techClose">Close</button></div>
+    <div id="techBody"></div>
   </div>
 </div>
 <input type="file" id="keyFile" accept=".json" hidden>
@@ -247,38 +263,37 @@ function toast(msg, kind) {
 async function call(path, key, body) {
   const headers = { "Content-Type": "application/json" };
   if (key) headers.Authorization = "Bearer " + keys[key];
-  const t0 = performance.now();
   try {
     const r = await fetch(path, { method: body ? "POST" : "GET", headers, body });
     const data = await r.json().catch(() => null);
-    return { status: r.status, data, ms: Math.round(performance.now() - t0), reqId: r.headers.get("x-request-id") };
+    return { status: r.status, data, reqId: r.headers.get("x-request-id") };
   } catch { return { status: 0, data: { error: { message: "Can't reach the service" } } }; }
 }
 async function checkReady() {
   const { status } = await call("/readyz");
-  $("ready").innerHTML = `<span class="dot ${status === 200 ? "ok" : "bad"}"></span>${status === 200 ? "service running" : "service not reachable"}`;
+  $("ready").innerHTML = `<span class="dot ${status === 200 ? "ok" : "bad"}"></span>${status === 200 ? "Service running" : "Service not reachable"}`;
 }
 
 // ================= state =================
 // Each sandbox uses a brand-new supplier name, so real data is never touched.
 function fresh() {
   return { tag: Math.random().toString(36).slice(2, 6).toUpperCase(), seq: 0, docs: { alder: {}, birch: {} },
-           seen: {}, feed: [], answers: null, last: null, step: 0, lastDone: null };
+           seen: {}, answers: null, last: null, step: 0, lesson: null, trace: null };
 }
 let S = JSON.parse(localStorage.getItem("pt.play2") || "null") || fresh();
 const save = () => localStorage.setItem("pt.play2", JSON.stringify(S));
 const supplier = () => `Orion Steel (sandbox ${S.tag})`;
 const docId = c => `PLAY-${S.tag}-${c}`;
-const seenOf = (co, c) => (S.seen[`${co}-${c}`] ||= {});
+const seenOf = (co, c) => ((S.seen ||= {})[`${co}-${c}`] ||= {});
 
 // ================= guided steps =================
 // Done in order on a fresh sandbox, these show every rule the service guarantees.
 const STEPS = [
-  { title: "Send a contract", text: "Alder's feed sends Contract A, version 1: net 30 days.",
+  { title: "Send a contract", text: "Alder's feed sends contract A, version 1: net 30 days.",
     form: { company: "alder", contract: "A", version: 1, days: 30, fin: false }, act: "send",
     ok: (c, a) => c === "applied" && a.alder_operations.days === 30,
     done: "Alder's teams get 30 days, with the exact line it came from. Birch can't see Alder's contract." },
-  { title: "Send it again", text: "Networks retry. The feed sends the exact same message a second time.", act: "again",
+  { title: "Send it again", text: "Networks retry. The same message arrives a second time.", act: "again",
     ok: c => c === "retry", done: "Recognised as a repeat, so nothing changed." },
   { title: "Send a newer version", text: "Contract A, version 3, now says net 45 days.",
     form: { company: "alder", contract: "A", version: 3, days: 45, fin: false }, act: "send",
@@ -288,28 +303,27 @@ const STEPS = [
     ok: (c, a) => c === "stale" && a.alder_operations.days === 45, done: "Ignored. The answer never goes backwards." },
   { title: "Try to rewrite history", text: "Send version 3 again, but with 60 days instead of 45.",
     form: { company: "alder", contract: "A", version: 3, days: 60, fin: false }, act: "send",
-    ok: c => c === "revision_conflict", done: "Rejected. A stored version can't be changed." },
-  { title: "Add a finance-only contract", text: "Contract B, version 1: net 60 days, for the finance team only.",
+    ok: c => c === "revision_conflict", done: "Refused. A saved version can't be changed." },
+  { title: "Add a finance-only contract", text: "Contract B, version 1: net 60 days, finance team only.",
     form: { company: "alder", contract: "B", version: 1, days: 60, fin: true }, act: "send",
     ok: (c, a) => c === "applied" && a.alder_operations.days === 45 && a.alder_finance.s === "conflicting_evidence",
     done: "Operations can't see it, so it still says 45. Finance sees two contracts that disagree, so it refuses to guess." },
   { title: "Withdraw contract A", text: "Contract A is withdrawn (version 4).",
     form: { company: "alder", contract: "A", version: 4, days: 45, fin: false }, act: "withdraw",
     ok: (c, a) => c === "applied" && a.alder_operations.s === "insufficient_evidence" && a.alder_finance.days === 60,
-    done: "Operations has no answer now: there's no fallback to old versions. Finance only has contract B left: 60 days." },
+    done: "Operations has no answer now: no fallback to old versions. Finance only has contract B: 60 days." },
 ];
 function drawGuide() {
-  const dots = `<div class="dots">${STEPS.map((_, i) => `<span class="${i < S.step ? "on" : ""}"></span>`).join("")}</div>`;
-  const prev = S.lastDone ? `<div class="done">✓ ${esc(S.lastDone)}</div>` : "";
+  const bar = `<div class="steps">${STEPS.map((_, i) => `<span class="${i < S.step ? "on" : i === S.step ? "now" : ""}"></span>`).join("")}</div>`;
   if (S.step >= STEPS.length) {
-    $("guide").innerHTML = `<div class="text">${prev}<div class="title">🏆 You've seen every rule.</div>
-      <div class="muted">Keep playing with the form, or press <b>Start over</b>.</div>${dots}</div>`;
+    $("guide").innerHTML = `<div class="badge">🏆 All done</div><div class="what"><div class="title">You've seen every rule.</div>
+      <div class="text">Keep playing with the form, or press Start over.</div></div>${bar}`;
     return;
   }
   const st = STEPS[S.step];
-  $("guide").innerHTML = `<div class="text">${prev}<div class="step">Try this · step ${S.step + 1} of ${STEPS.length}</div>
-    <div class="title">${esc(st.title)}</div><div>${esc(st.text)}</div>${dots}</div>
-    <div><button class="primary" id="doStep">▶ Do it for me</button><div class="small muted" style="margin-top:6px;text-align:center">or use the form yourself</div></div>`;
+  $("guide").innerHTML = `<div class="badge">Try this · ${S.step + 1}/${STEPS.length}</div>
+    <div class="what"><div class="title">${esc(st.title)}</div><div class="text">${esc(st.text)}</div></div>
+    ${bar}<button class="primary" id="doStep">▶ Do it for me</button>`;
   $("doStep").onclick = doStep;
 }
 function doStep() {
@@ -321,11 +335,10 @@ function doStep() {
 }
 function checkStep(code) {
   const st = STEPS[S.step];
-  if (!st || !S.answers) return;
-  if (st.ok(code, S.answers)) { S.lastDone = st.done; S.step++; toast("✓ " + st.title, "win"); }
+  if (st && S.answers && st.ok(code, S.answers)) { S.lesson = st.done; S.step++; toast("✓ " + st.title, "win"); }
 }
 
-// ================= form =================
+// ================= ① form =================
 const form = { company: "alder", contract: "A", days: 30, fin: false };
 const current = () => S.docs[form.company][form.contract];
 const excerpt = () => `Supplier agreement\nPayment terms: net ${form.days} days.`;
@@ -339,16 +352,16 @@ function seg(el, options, field) {
   });
 }
 function drawForm() {
-  seg($("fCompany"), [["alder", "🏢 Alder"], ["birch", "🏢 Birch"]], "company");
+  seg($("fCompany"), [["alder", "Alder"], ["birch", "Birch"]], "company");
   seg($("fContract"), [["A", "A"], ["B", "B"]], "contract");
-  seg($("fDays"), [[30, "30 days"], [45, "45 days"], [60, "60 days"]], "days");
+  seg($("fDays"), [[30, "30 d"], [45, "45 d"], [60, "60 d"]], "days");
   $("fFin").checked = form.fin;
   const v = Number($("fVersion").value), cur = current(), seen = seenOf(form.company, form.contract)[v], h = $("vHint");
-  if (seen === `${visibility()}|${excerpt()}`) { h.className = "vhint warn"; h.textContent = "Already sent exactly this, so it's a duplicate."; }
-  else if (seen) { h.className = "vhint bad"; h.textContent = `Version ${v} was already sent with other content, so it will be rejected.`; }
+  if (seen === `${visibility()}|${excerpt()}`) { h.className = "vhint warn"; h.textContent = "Already sent exactly this: a duplicate."; }
+  else if (seen) { h.className = "vhint bad"; h.textContent = `v${v} was sent with other content: will be refused.`; }
   else if (!cur) { h.className = "vhint ok"; h.textContent = "New contract."; }
-  else if (v > cur.rev) { h.className = "vhint ok"; h.textContent = `Newer than stored version ${cur.rev}, so it will replace it.`; }
-  else { h.className = "vhint warn"; h.textContent = `Older than stored version ${cur.rev}, so it will be ignored.`; }
+  else if (v > cur.rev) { h.className = "vhint ok"; h.textContent = `Newer than saved v${cur.rev}: will replace it.`; }
+  else { h.className = "vhint warn"; h.textContent = `Older than saved v${cur.rev}: will be ignored.`; }
   $("againBtn").disabled = !S.last;
 }
 $("fFin").onchange = () => { form.fin = $("fFin").checked; drawForm(); };
@@ -357,27 +370,19 @@ $("vUp").onclick = () => { $("fVersion").value = Number($("fVersion").value) + 1
 $("fVersion").oninput = drawForm;
 
 // ================= sending =================
-const RESULT = {
-  applied:            ["ok",   "Saved",           "Now the current version of this contract."],
-  stale:              ["warn", "Ignored",         "A newer version is already stored."],
-  retry:              ["ok",   "Repeat",          "Same message as before. Nothing changed."],
-  duplicate_revision: ["ok",   "Already have it", "This version with this content is already stored."],
-  revision_conflict:  ["bad",  "Rejected",        "This version already exists with different content."],
-  event_id_reused:    ["bad",  "Rejected",        "That message id was already used for something else."],
-};
 const daysIn = ev => Number(/net (\d+) days/.exec(ev.excerpt || "")?.[1]) || null;
 let busy = false;
-async function send(ev, label, co) {
+async function send(ev, co) {
   if (!connected()) return showConnect(false);
   if (busy) return;
   busy = true;
   try {
-    S.last = { ev, label: label.replace(/ \(again\)$/, ""), co };
-    const { status, data, ms, reqId } = await call("/events", co + "_feed", JSON.stringify(ev));
+    S.last = { ev, co };
+    const { status, data, reqId } = await call("/events", co + "_feed", JSON.stringify(ev));
     const code = data?.status || data?.error?.code || `error_${status}`;
-    S.trace = { co, ev, status, data, code, ms, reqId, supplier: supplier() };
-    if (status === 401) { save(); drawTrace(); return showConnect(true); }
-    const [tone, title, why] = RESULT[code] || ["bad", `Error ${status}`, data?.error?.message || "Unexpected response"];
+    S.trace = { co, ev, status, data, code, reqId };
+    S.lesson = null;
+    if (status === 401) { save(); drawAll(); return showConnect(true); }
     const c = ev.document_id.split("-").pop();
     if (["applied", "stale", "duplicate_revision"].includes(code)) {
       seenOf(co, c)[ev.revision] = ev.operation === "withdraw" ? "withdraw" : `${ev.visibility}|${ev.excerpt}`;
@@ -388,8 +393,6 @@ async function send(ev, label, co) {
       S.flash = `${co}-${c}`;
       if (co === form.company && c === form.contract) $("fVersion").value = ev.revision + 1;
     }
-    S.feed.unshift({ tone, title, why, label: `${CO[co]} · ${label}` });
-    S.feed = S.feed.slice(0, 5);
     await refreshAnswers();
     checkStep(code);
     save(); drawAll();
@@ -398,21 +401,19 @@ async function send(ev, label, co) {
 function sendContract() {
   const v = Number($("fVersion").value);
   if (!(v >= 1)) return toast("Version must be 1 or more.", "bad");
-  const ev = { event_id: `play-${S.tag}-${++S.seq}`, document_id: docId(form.contract), revision: v, operation: "upsert",
-    supplier: supplier(), visibility: visibility(), excerpt: excerpt() };
-  send(ev, `Contract ${form.contract} v${v} · net ${form.days}${form.fin ? " · 🔒" : ""}`, form.company);
+  send({ event_id: `play-${S.tag}-${++S.seq}`, document_id: docId(form.contract), revision: v, operation: "upsert",
+         supplier: supplier(), visibility: visibility(), excerpt: excerpt() }, form.company);
 }
-function sendAgain() { if (S.last) send(S.last.ev, S.last.label + " (again)", S.last.co); }
+function sendAgain() { if (S.last) send(S.last.ev, S.last.co); }
 function withdraw() {
   const v = Number($("fVersion").value);
-  const ev = { event_id: `play-${S.tag}-${++S.seq}`, document_id: docId(form.contract), revision: v, operation: "withdraw" };
-  send(ev, `Withdraw contract ${form.contract} (v${v})`, form.company);
+  send({ event_id: `play-${S.tag}-${++S.seq}`, document_id: docId(form.contract), revision: v, operation: "withdraw" }, form.company);
 }
 $("sendBtn").onclick = sendContract;
 $("againBtn").onclick = sendAgain;
 $("withdrawBtn").onclick = withdraw;
 
-// ================= answers =================
+// ================= ③ answers =================
 async function refreshAnswers() {
   if (!connected()) return;
   const res = await Promise.all(READERS.map(k => call("/answers", k, JSON.stringify({ supplier: supplier(), question: "What are the payment terms?" }))));
@@ -427,137 +428,129 @@ async function refreshAnswers() {
   });
   S.answers = next;
 }
-
-// ================= drawing =================
-function drawBoard() {
-  for (const co of ["alder", "birch"]) {
-    const docs = Object.entries(S.docs[co]).sort();
-    $("shelf-" + co).innerHTML = docs.length ? docs.map(([c, d]) => `
-      <div class="doc ${d.withdrawn ? "removed" : ""} ${S.flash === `${co}-${c}` ? "flash" : ""}">
-        <div class="name">📄 Contract ${c} <span class="muted small">· v${d.rev}</span></div>
-        <div class="terms">${d.withdrawn ? "Withdrawn" : `Net ${d.days} days`}</div>
-        ${d.fin && !d.withdrawn ? `<span class="tag lock">🔒 Finance only</span>` : ""}
-      </div>`).join("") : `<div class="none">Nothing yet.</div>`;
-  }
-  S.flash = null;
-  $("feed").innerHTML = S.feed.length
-    ? S.feed.map(f => `<div class="item">${esc(f.label)} → <span class="tag ${f.tone}">${esc(f.title)}</span><div class="why">${esc(f.why)}</div></div>`).join("")
-    : `<div class="none">Your messages, and what happened to them, appear here.</div>`;
-}
 function drawAnswers() {
   const a = S.answers || {};
   $("answers").innerHTML = READERS.map(k => {
-    const x = a[k], co = k.split("_")[0];
-    if (!x) return `<div class="ans"><div class="who ${co}">${TEAM[k]}</div><div class="big muted">…</div></div>`;
+    const x = a[k], co = k.split("_")[0], fin = k.endsWith("finance");
+    const reads = fin ? "Reads every contract" : "Can't read finance-only contracts";
+    if (!x) return `<div class="ans"><div class="who ${co}">${TEAM[k]}</div><div class="reads">${reads}</div><div class="big muted">…</div></div>`;
     let tone, big, note = "";
     if (x.status !== 200) { tone = "bad"; big = "Error"; note = x.err || ""; }
     else if (x.s === "answered") { tone = "ok"; big = `Net ${x.days} days`; }
-    else if (x.s === "conflicting_evidence") { tone = "bad"; big = "Documents disagree"; }
+    else if (x.s === "conflicting_evidence") { tone = "bad"; big = "They disagree"; note = "Two contracts say different things, so no answer is guessed."; }
     else { tone = "warn"; big = "No answer"; note = "No contract this team can read states the terms."; }
-    const src = x.cites.map(c => `<div class="src">Contract ${esc(c.doc)} v${c.rev}: <code>${esc(c.line)}</code></div>`).join("");
-    return `<div class="ans ${tone} ${x.changed ? "changed" : ""}"><div class="who ${co}">${TEAM[k]}</div><div class="big">${big}</div>${src}${note ? `<div class="src">${esc(note)}</div>` : ""}</div>`;
+    const src = x.cites.map(c => `<div class="src" title="${esc(c.line)}">📄 ${esc(c.doc)} v${c.rev}: <code>${esc(c.line)}</code></div>`).join("");
+    return `<div class="ans ${tone} ${x.changed ? "changed" : ""}"><div class="who ${co}">${TEAM[k]}</div><div class="reads">${reads}</div>
+      <div class="big">${big}</div>${src}${note ? `<div class="note">${esc(note)}</div>` : ""}</div>`;
   }).join("");
 }
-function drawAll() { drawGuide(); drawForm(); drawBoard(); drawAnswers(); drawTrace(); }
 
-// ================= behind the scenes =================
-// A plain-language view of what the server did, in the same order as
-// app/auth.py -> app/validation.py -> app/ingest.py. The branch shown is
+// ================= ② server =================
+// Plain-language view of what the server did, in the same order as
+// app/auth.py -> app/validation.py -> app/ingest.py. Which branch is shown is
 // decided by the server's real reply, not guessed.
-const sq = v => v === null || v === undefined ? "NULL" : typeof v === "number" || typeof v === "boolean" ? String(v) : `'${String(v).replace(/'/g, "''")}'`;
-function drawTrace() {
+function drawServer() {
   const t = S.trace;
-  if (!t) { $("trace").innerHTML = `<div class="none">Send something, and this explains, in plain words, what the server did with it.</div>`; return; }
+  $("techBtn").disabled = !t;
+  if (!t) {
+    $("verdict").className = "verdict idle"; $("verdict").textContent = "Send something, and each check below lights up.";
+    $("lesson").hidden = true;
+    const preview = [
+      ["🔑 Who sent this?", "The key decides the company, never the message."],
+      ["📋 Is it complete?", "Broken messages are refused before touching the database."],
+      ["🆔 Seen this exact message before?", "If yes, it's a network repeat: stop, change nothing."],
+      ["📄 Seen this version before?", "Same content = duplicate. Different content = refused."],
+      ["⬆️ Newer than the saved one?", "Only a newer version can replace the saved one."],
+      ["💾 Save", "Everything is saved together, or nothing is."],
+    ];
+    $("checks").innerHTML = preview.map(([q, a], i) => `<div class="qa wait"><div class="m">${i + 1}</div><div><div class="q">${esc(q)}</div><div class="a">${esc(a)}</div></div></div>`).join("");
+    return;
+  }
   const { co, ev, status, data, code } = t;
-  const rev = ev.revision, op = ev.operation, c = ev.document_id.split("-").pop();
-  const name = `contract ${c}`;
-
-  // The headline: one sentence.
+  const rev = ev.revision, op = ev.operation, name = `contract ${ev.document_id.split("-").pop()}`;
   const V = {
-    applied: op === "withdraw" ? ["ok", `✅ Done: ${name} is now withdrawn.`] : ["ok", `✅ Saved: version ${rev} is now the current ${name}.`],
-    stale: ["warn", `⏭️ Ignored: version ${rev} is older than the one already saved.`],
-    retry: ["ok", "🔁 Recognised as a repeat, so nothing changed."],
-    duplicate_revision: ["ok", "📎 Already had this exact version, so nothing changed."],
-    revision_conflict: ["bad", `⛔ Refused: version ${rev} already exists with different content.`],
-    event_id_reused: ["bad", "⛔ Refused: that message id was already used for something else."],
-  }[code] || ["bad", status === 401 ? "🔑 Refused: the key wasn't recognised." : `⚠️ Error ${status}: ${data?.error?.message || ""}`];
+    applied: op === "withdraw" ? ["ok", `✅ Done: ${name} is now withdrawn.`] : ["ok", `✅ Saved: v${rev} is now the current ${name}.`],
+    stale: ["warn", `⏭️ Ignored: v${rev} is older than the saved one.`],
+    retry: ["ok", "🔁 A repeat, so nothing changed."],
+    duplicate_revision: ["ok", "📎 Already had this exact version."],
+    revision_conflict: ["bad", `⛔ Refused: v${rev} already exists with different content.`],
+    event_id_reused: ["bad", "⛔ Refused: that message id was used for something else."],
+  }[code] || ["bad", status === 401 ? "🔑 Refused: unknown key." : `⚠️ Error ${status}`];
+  $("verdict").className = "verdict " + V[0]; $("verdict").textContent = V[1];
+  $("lesson").hidden = !S.lesson; $("lesson").textContent = S.lesson ? "💡 " + S.lesson : "";
 
-  // The questions the server asks itself, in order.
   const rows = []; let stopped = false;
-  const add = (state, q, a) => rows.push(stopped ? ["skip", q, "Not needed."] : [state, q, a]);
-  if (status === 401) { add("stop", "🔑 Who sent this?", "Unknown key, so it's refused straight away."); stopped = true; }
-  else add("ok", "🔑 Who sent this?", `${CO[co]}'s document feed. The company always comes from the key, never from the message.`);
-
-  if (status === 400 || status === 422) { add("stop", "📋 Is the message complete?", `No: ${data?.error?.message || "invalid"}. Nothing is saved.`); stopped = true; }
-  else add("ok", "📋 Is the message complete?", "Yes, every required field is there.");
-
-  if (code === "retry") { add("halt", "🆔 Have I seen this exact message before?", "Yes. The network sent it twice, so I stop here."); stopped = true; }
-  else if (code === "event_id_reused") { add("stop", "🆔 Have I seen this exact message before?", "Same id, but the content changed. Refused."); stopped = true; }
-  else add("ok", "🆔 Have I seen this exact message before?", "No, it's new.");
-
+  const add = (st, q, a) => rows.push(stopped ? ["skip", q, "Not needed."] : [st, q, a]);
+  if (status === 401) { add("stop", "🔑 Who sent this?", "Unknown key: refused."); stopped = true; }
+  else add("ok", "🔑 Who sent this?", `${CO[co]}'s feed. The company comes from the key, never the message.`);
+  if (status === 400 || status === 422) { add("stop", "📋 Is it complete?", `No: ${data?.error?.message || "invalid"}.`); stopped = true; }
+  else add("ok", "📋 Is it complete?", "Yes, every required field is there.");
+  if (code === "retry") { add("halt", "🆔 Seen this exact message before?", "Yes, it's a network repeat. Stop here."); stopped = true; }
+  else if (code === "event_id_reused") { add("stop", "🆔 Seen this exact message before?", "Same id, different content: refused."); stopped = true; }
+  else add("ok", "🆔 Seen this exact message before?", "No, it's new.");
   let same = false;
-  if (!stopped && code === "revision_conflict") { add("stop", `📄 Have I seen version ${rev} of ${name}?`, "Yes, but it said something different. Saved versions can't be changed."); stopped = true; }
-  else if (!stopped && code === "duplicate_revision") { add("halt", `📄 Have I seen version ${rev} of ${name}?`, "Yes, with exactly the same content."); same = true; }
-  else add("ok", `📄 Have I seen version ${rev} of ${name}?`, "No, this is the first time.");
-
-  if (same) rows.push(["skip", "⬆️ Is it newer than what I have?", "Not needed."]);
-  else if (!stopped && code === "stale") add("halt", "⬆️ Is it newer than what I have?", `No, I already have version ${data?.current_revision}. The old one is ignored.`);
-  else add("ok", "⬆️ Is it newer than what I have?", op === "withdraw" ? `Yes, so ${name} is marked as withdrawn.` : `Yes, so version ${rev} replaces it.`);
-
+  if (!stopped && code === "revision_conflict") { add("stop", `📄 Seen v${rev} of ${name} before?`, "Yes, with different content. Saved versions can't change."); stopped = true; }
+  else if (!stopped && code === "duplicate_revision") { add("halt", `📄 Seen v${rev} of ${name} before?`, "Yes, with exactly the same content."); same = true; }
+  else add("ok", `📄 Seen v${rev} of ${name} before?`, "No, first time.");
+  if (same) rows.push(["skip", "⬆️ Newer than the saved one?", "Not needed."]);
+  else if (!stopped && code === "stale") add("halt", "⬆️ Newer than the saved one?", `No, v${data?.current_revision} is saved. This one is ignored.`);
+  else add("ok", "⬆️ Newer than the saved one?", op === "withdraw" ? `Yes, so ${name} is marked withdrawn.` : `Yes, so v${rev} replaces it.`);
   if (code === "retry") rows.push(["halt", "💾 Save", "Nothing new to save."]);
-  else if (code === "stale" || code === "duplicate_revision") rows.push(["ok", "💾 Save", "Only a note that this message arrived. The current contract stays the same."]);
-  else if (status === 200) rows.push(["ok", "💾 Save", "Everything above is saved together, in one step."]);
-  else if (status === 409) rows.push(["stop", "💾 Save", "Nothing is saved. It's as if the message never arrived."]);
-
-  // How each team's answer was worked out.
-  const a = S.answers || {};
-  const teams = READERS.map(k => {
-    const x = a[k]; if (!x) return "";
-    const fin = k.endsWith("finance");
-    const found = x.cites.length ? x.cites.map(ci => `${ci.doc} v${ci.rev} says ${/net (\d+)/.exec(ci.line)?.[1]} days`).join(", ") : "nothing";
-    const result = x.s === "answered" ? `Net ${x.days} days` : x.s === "conflicting_evidence" ? "Documents disagree, so no answer" : "No answer";
-    return `<div class="team"><b>${esc(TEAM[k])}</b> <span class="muted">(${fin ? "can read every contract" : "can't read finance-only contracts"})</span><br>
-      Found: ${esc(found)} → <span class="r">${esc(result)}</span></div>`;
+  else if (code === "stale" || code === "duplicate_revision") rows.push(["ok", "💾 Save", "Only a note that it arrived. The contract stays the same."]);
+  else if (status === 200) rows.push(["ok", "💾 Save", "All of the above, together in one step."]);
+  else if (status === 409) rows.push(["stop", "💾 Save", "Nothing. Everything is undone (rolled back)."]);
+  $("checks").innerHTML = rows.map(([st, q, a]) => `<div class="qa ${st}"><div class="m">${{ ok: "✓", halt: "↩", stop: "✗", skip: "–" }[st]}</div>
+    <div><div class="q">${esc(q)}</div><div class="a">${esc(a)}</div></div></div>`).join("");
+}
+function drawShelves() {
+  $("shelves").innerHTML = ["alder", "birch"].map(co => {
+    const docs = Object.entries(S.docs[co]).sort();
+    const chips = docs.length ? docs.map(([c, d]) => `<span class="chip ${d.withdrawn ? "gone" : ""} ${S.flash === `${co}-${c}` ? "flash" : ""}">
+      ${c} v${d.rev} · ${d.withdrawn ? "withdrawn" : `${d.days} d${d.fin ? " 🔒" : ""}`}</span>`).join("") : `<div class="none">Nothing yet</div>`;
+    return `<div class="shelf ${co}"><b>🏢 ${CO[co]}</b><div>${chips}</div></div>`;
   }).join("");
+  S.flash = null;
+}
 
-  // The technical version, for anyone who wants it.
-  const eid = ev.event_id, doc = ev.document_id;
+// ================= technical details (pop-up) =================
+const sq = v => v === null || v === undefined ? "NULL" : typeof v === "number" ? String(v) : `'${String(v).replace(/'/g, "''")}'`;
+function openTech() {
+  const t = S.trace; if (!t) return;
+  const { co, ev, status, data, code } = t;
+  const eid = ev.event_id, doc = ev.document_id, rev = ev.revision;
   const sql = [
-    `-- 1. Have I seen this message? (feed_events)\nINSERT INTO feed_events (company_id, event_id, ...) VALUES (${sq(co)}, ${sq(eid)}, ...)\nON CONFLICT (company_id, event_id) DO NOTHING;`,
-    `-- 2. Have I seen this version? (document_revisions)\nINSERT INTO document_revisions (company_id, document_id, revision, ...) VALUES (${sq(co)}, ${sq(doc)}, ${rev}, ...)\nON CONFLICT (company_id, document_id, revision) DO NOTHING;`,
-    `-- 3. Is it newer? (documents) - only updates when the saved revision is lower\nINSERT INTO documents (...) VALUES (${sq(co)}, ${sq(doc)}, ${rev}, ...)\nON CONFLICT (company_id, document_id) DO UPDATE SET ...\nWHERE documents.revision < EXCLUDED.revision RETURNING revision;`,
+    `-- 1. Seen this message? (feed_events)\nINSERT INTO feed_events (company_id, event_id, ...) VALUES (${sq(co)}, ${sq(eid)}, ...)\nON CONFLICT (company_id, event_id) DO NOTHING;`,
+    `-- 2. Seen this version? (document_revisions)\nINSERT INTO document_revisions (company_id, document_id, revision, ...) VALUES (${sq(co)}, ${sq(doc)}, ${rev}, ...)\nON CONFLICT (company_id, document_id, revision) DO NOTHING;`,
+    `-- 3. Newer? (documents): only updates when the saved revision is lower\nINSERT INTO documents (...) VALUES (${sq(co)}, ${sq(doc)}, ${rev}, ...)\nON CONFLICT (company_id, document_id) DO UPDATE SET ...\nWHERE documents.revision < EXCLUDED.revision RETURNING revision;`,
     `-- 4. Remember the outcome\nUPDATE feed_events SET outcome = ${sq(code)} WHERE company_id = ${sq(co)} AND event_id = ${sq(eid)};`,
     status === 409 ? "ROLLBACK;  -- undo everything" : "COMMIT;",
   ].join("\n\n");
   const log = status === 200 || status === 409
     ? { msg: status === 200 ? "event recorded" : "event rejected", request_id: t.reqId, company: co, event_id: eid, document_id: doc, revision: rev, [status === 200 ? "status" : "code"]: code } : null;
-
-  $("trace").innerHTML = `
-    <div class="verdict ${V[0]}">${esc(V[1])}</div>
-    <div class="tgrid">
-      <div><div class="sub">What the server checked, in order</div>
-        ${rows.map(([st, q, ans]) => `<div class="qa ${st}"><div class="m">${{ ok: "✓", halt: "↩", stop: "✗", skip: "–" }[st]}</div>
-          <div><div class="qq">${esc(q)}</div><div class="aa">${esc(ans)}</div></div></div>`).join("")}
-      </div>
-      <div><div class="sub">Then every team asked again</div>
-        ${teams}
-        <p class="small muted" style="margin:8px 0 0">Each team only looks at the <b>newest</b> version of each contract from its <b>own</b> company. Withdrawn contracts never count.</p>
-      </div>
-    </div>
-    <details class="tech"><summary>Show technical details (request, SQL, reply, log)</summary>
-      <div class="sub" style="margin-top:10px">Request: POST /events (key hidden)</div><div class="req">${esc(JSON.stringify(ev, null, 2))}</div>
-      <div class="sub">SQL, all in one transaction (app/ingest.py)</div><div class="req">${esc(sql)}</div>
-      <div class="sub">Reply: HTTP ${status}</div><div class="req">${esc(JSON.stringify(data, null, 2) || "")}</div>
-      ${log ? `<div class="sub">Server log line (never contains keys or contract text)</div><div class="req">${esc(JSON.stringify(log))}</div>` : ""}
-    </details>`;
+  $("techBody").innerHTML = `
+    <div class="tlbl">Request: POST /events (sent with ${esc(co)}_feed's key, hidden here)</div><pre class="code">${esc(JSON.stringify(ev, null, 2))}</pre>
+    <div class="tlbl">SQL, in one transaction (app/ingest.py)</div><pre class="code">${esc(sql)}</pre>
+    <div class="tlbl">Reply: HTTP ${status}</div><pre class="code">${esc(JSON.stringify(data, null, 2) || "")}</pre>
+    ${log ? `<div class="tlbl">Server log line (never contains keys or contract text)</div><pre class="code">${esc(JSON.stringify(log))}</pre>` : ""}`;
+  $("tech").hidden = false;
 }
+$("techBtn").onclick = openTech;
+$("techClose").onclick = () => { $("tech").hidden = true; };
+$("tech").onclick = e => { if (e.target.id === "tech") $("tech").hidden = true; };
+
+function drawAll() { drawGuide(); drawForm(); drawServer(); drawShelves(); drawAnswers(); }
 
 // ================= keys =================
-function showConnect(problem) {
+let sandboxTried = false;
+async function showConnect(problem) {
+  if (problem && !sandboxTried) {
+    sandboxTried = true;
+    if (await useSandbox()) { $("connect").hidden = true; toast("Switched to the public sandbox."); await refreshAnswers(); return drawAll(); }
+  }
   $("cTitle").textContent = problem ? "🔑 These keys don't work here" : "👋 Connect first";
   $("cText").innerHTML = problem
     ? "The service didn't recognise the saved keys. Use <b>demo_tokens.json</b> when the server uses Neon, or <b>local_tokens.json</b> for the local Docker database."
-    : "The playground plays each company's feed and teams, so it needs the demo access keys. You only do this once in this browser.";
+    : "This page plays each company's feed and teams, so it needs the demo access keys. You only do this once in this browser.";
   $("cClose").hidden = !connected() || !!problem;
   $("connect").hidden = false;
 }
@@ -570,7 +563,7 @@ async function loadKeys(text) {
   const r = await fetch("/answers", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + candidate.alder_operations },
     body: JSON.stringify({ supplier: "key check", question: "What are the payment terms?" }) }).catch(() => null);
   if (!r) return toast("Can't reach the service. Is the server running?", "bad");
-  if (r.status === 401) { showConnect(true); return toast("The service rejected these keys. Try the other keys file.", "bad"); }
+  if (r.status === 401) { sandboxTried = true; showConnect(true); return toast("The service rejected these keys. Try the other keys file.", "bad"); }
   keys = candidate;
   localStorage.setItem("pt.keys", JSON.stringify(keys));
   $("connect").hidden = true;
@@ -585,6 +578,7 @@ $("drop").ondrop = async e => { e.preventDefault(); const f = e.dataTransfer.fil
 $("keyPasteBtn").onclick = () => { loadKeys($("keyPaste").value); $("keyPaste").value = ""; };
 $("keysBtn").onclick = () => showConnect(false);
 $("cClose").onclick = () => { $("connect").hidden = true; };
+document.addEventListener("keydown", e => { if (e.key === "Escape") { $("tech").hidden = true; if (connected()) $("connect").hidden = true; } });
 
 $("resetBtn").onclick = async () => {
   if (!confirm("Start over with a new, empty supplier?")) return;
@@ -593,10 +587,23 @@ $("resetBtn").onclick = async () => {
 };
 
 // ================= start =================
+// With no saved keys, use the server's public sandbox (two practice companies
+// that hold no pilot data), so a visitor can start straight away. The key
+// dialog only appears when this server has no sandbox.
+async function useSandbox() {
+  const { status, data } = await call("/playground-keys");
+  if (status !== 200 || !data || !KEYS.every(k => typeof data[k] === "string")) return false;
+  keys = {}; KEYS.forEach(k => keys[k] = data[k]);
+  localStorage.setItem("pt.keys", JSON.stringify(keys));
+  return true;
+}
 checkReady(); setInterval(checkReady, 15000);
 $("fVersion").value = (current()?.rev || 0) + 1;
 drawAll();
-if (!connected()) showConnect(false); else refreshAnswers().then(drawAll);
+(async () => {
+  if (!connected() && !(await useSandbox())) return showConnect(false);
+  await refreshAnswers(); drawAll();
+})();
 </script>
 </body>
 </html>

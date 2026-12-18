@@ -1,3 +1,4 @@
+import json
 import os
 from dataclasses import dataclass
 
@@ -12,6 +13,10 @@ class Settings:
     pool_min_size: int = 1
     pool_max_size: int = 10
     log_level: str = "INFO"
+    # Keys for the public sandbox companies only (sandbox_alder, sandbox_birch),
+    # handed to the browser playground so visitors need no setup. Never put
+    # the real pilot companies' keys here.
+    playground_keys: dict | None = None
 
 
 def check_database_url(url: str) -> None:
@@ -29,6 +34,18 @@ def check_database_url(url: str) -> None:
         raise RuntimeError("DATABASE_URL is not a valid Postgres connection string") from None
 
 
+def parse_playground_keys(raw: str | None) -> dict | None:
+    if not raw:
+        return None
+    try:
+        keys = json.loads(raw)
+    except json.JSONDecodeError:
+        raise RuntimeError("PLAYGROUND_KEYS is not valid JSON") from None
+    if not isinstance(keys, dict) or not all(isinstance(v, str) for v in keys.values()):
+        raise RuntimeError("PLAYGROUND_KEYS must be a JSON object of strings")
+    return keys
+
+
 def load_settings() -> Settings:
     url = os.environ.get("DATABASE_URL")
     if not url:
@@ -39,4 +56,5 @@ def load_settings() -> Settings:
         pool_min_size=int(os.environ.get("DB_POOL_MIN", "1")),
         pool_max_size=int(os.environ.get("DB_POOL_MAX", "10")),
         log_level=os.environ.get("LOG_LEVEL", "INFO"),
+        playground_keys=parse_playground_keys(os.environ.get("PLAYGROUND_KEYS")),
     )

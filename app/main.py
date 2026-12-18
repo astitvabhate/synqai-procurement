@@ -150,6 +150,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def healthz():
         return {"status": "ok"}
 
+    # Public sandbox: when PLAYGROUND_KEYS is set, visitors get keys for the two
+    # sandbox companies, which hold no pilot data, so the page works with no setup.
+    @app.get("/playground-keys", include_in_schema=False)
+    def playground_keys():
+        if not settings.playground_keys:
+            return error(404, "not_found", "no public sandbox on this server")
+        return JSONResponse(settings.playground_keys, headers={"Cache-Control": "no-store"})
+
     @app.get("/readyz")
     def readyz():
         def check(conn):

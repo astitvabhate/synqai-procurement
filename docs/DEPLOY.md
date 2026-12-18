@@ -141,3 +141,22 @@ python -m scripts.smoke --base-url http://localhost:8000
 
 Or run the same container on a laptop against Neon:
 `docker run --rm -p 8000:8000 --env-file .env procurement-evidence:<tag>`.
+
+## 8. Public sandbox (no keys needed for visitors)
+
+So reviewers can open the live URL and play straight away, the server can hand
+the playground the keys of two **sandbox companies** (`sandbox_alder`,
+`sandbox_birch`). They are separate companies, so they hold none of the pilot
+data, and the real Alder and Birch keys are never given out.
+
+```powershell
+. .\scripts\env.ps1                                   # loads DATABASE_URL from .env
+python -m scripts.create_credentials --sandbox        # writes .secrets/playground_tokens.json
+```
+
+Copy the contents of `.secrets/playground_tokens.json` into a Vercel environment
+variable named `PLAYGROUND_KEYS`, then redeploy. `GET /playground-keys` serves
+them; without the variable it returns 404 and the page asks for keys as before.
+Anyone with the URL can write to the sandbox companies, which is the point.
+To shut it down, remove the variable, or rotate with
+`python -m scripts.create_credentials --sandbox --rotate`.
